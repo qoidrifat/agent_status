@@ -25,7 +25,9 @@ export default function DashboardPage() {
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
+  // Null until mounted so SSR and first client render agree — the clock is
+  // locale/time dependent and would otherwise cause a hydration mismatch.
+  const [currentTime, setCurrentTime] = useState<Date | null>(null);
 
   const fetchData = useCallback(async () => {
     setIsRefreshing(true);
@@ -85,6 +87,7 @@ export default function DashboardPage() {
   }, [fetchData]);
 
   useEffect(() => {
+    setCurrentTime(new Date());
     const tick = setInterval(() => setCurrentTime(new Date()), 1000);
     return () => clearInterval(tick);
   }, []);
@@ -463,7 +466,7 @@ export default function DashboardPage() {
           </span>
           <span className="flex items-center gap-1.5">
             <svg className="w-3 h-3 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-            Local time: {currentTime.toLocaleTimeString()}
+            Local time: {currentTime ? currentTime.toLocaleTimeString() : "--:--:--"}
           </span>
           <span className="flex items-center gap-1.5">
             <svg className="w-3 h-3 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
