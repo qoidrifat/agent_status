@@ -103,7 +103,8 @@ export default function DashboardPage() {
   const downCount = providers.filter((p) => p.status === "down").length;
   const hasProviders = providers.length > 0;
   const hasModels = models.length > 0;
-  const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 5);
+  // Top 3 models by request count.
+  const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 3);
   return (
     <div className="h-full flex flex-col">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
