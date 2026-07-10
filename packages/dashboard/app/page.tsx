@@ -103,8 +103,8 @@ export default function DashboardPage() {
   const downCount = providers.filter((p) => p.status === "down").length;
   const hasProviders = providers.length > 0;
   const hasModels = models.length > 0;
-  // Top 3 models by request count.
-  const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 3);
+  // Top 10 models by request count (list scrolls within the card).
+  const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 10);
   return (
     <div className="h-full flex flex-col">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
@@ -313,7 +313,7 @@ export default function DashboardPage() {
             <div className="px-5 pt-3 pb-4 flex-1 flex flex-col">
               <div className="text-[10.5px] font-semibold text-text-secondary mb-2 shrink-0">Top Models</div>
               {hasModels ? (
-                <div className="space-y-1.5 flex-1">
+                <div className="space-y-1.5 flex-1 min-h-0 max-h-[200px] overflow-y-auto pr-1">
                   {topModels.map((m) => (
                     <div key={m.id} className="flex items-center gap-2 py-1 border-b border-[rgba(255,255,255,0.06)] last:border-0">
                       <span className="w-1 h-1 rounded-full bg-[#a78bfa] shrink-0" />
