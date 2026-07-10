@@ -1,0 +1,4 @@
+#!/bin/sh
+# Auto-installed via `git config core.hooksPath .githooks` (npm run prepare).
+# Ensures the tracked plugin bin never drifts from source.
+node scripts/verify-bin.mjs || exit 1

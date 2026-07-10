@@ -15,6 +15,8 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
     "clean": "npm run clean --workspaces --if-present && rm -rf node_modules",
     "typecheck": "npm run typecheck --workspaces --if-present",
+    "verify:bin": "node scripts/verify-bin.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
     "start": "bash scripts/start.sh",
     "start:api": "bash scripts/start.sh --api-only",
     "start:dash": "bash scripts/start.sh --dash-only"
