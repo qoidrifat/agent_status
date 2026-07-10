@@ -85,6 +85,11 @@ export function parseLine(line: string, prevTs: number | null): AssistantTurn | 
   }
   if (obj?.type !== 'assistant' || !obj.message?.usage) return null;
 
+  const model = obj.message.model ?? 'unknown';
+  // Skip Claude Code's synthetic/injected assistant turns — they are not real
+  // model calls (model is "<synthetic>" and all token counts are zero).
+  if (model === '<synthetic>') return null;
+
   const usage = obj.message.usage;
   // Count cache reads/writes as input — they are billed and reflect real work.
   const tokensIn =
@@ -92,7 +97,10 @@ export function parseLine(line: string, prevTs: number | null): AssistantTurn | 
     (usage.cache_read_input_tokens ?? 0) +
     (usage.cache_creation_input_tokens ?? 0);
   const tokensOut = usage.output_tokens ?? 0;
-  const model = obj.message.model ?? 'unknown';
+
+  // No tokens at all => not a real request; skip (covers other injected turns).
+  if (tokensIn === 0 && tokensOut === 0) return null;
+
   const ts = obj.timestamp ? Date.parse(obj.timestamp) : Date.now();
 
   // Duration proxy: gap since the previous transcript line, clamped to a sane
