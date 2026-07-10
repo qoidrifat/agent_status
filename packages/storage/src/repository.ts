@@ -774,6 +774,22 @@ export class Repository {
     });
   }
 
+  /**
+   * Idempotently ensure a model row exists for (providerId, modelName) and
+   * return its stable id. Unlike addModel this never throws on duplicates — it
+   * is meant for ingestion paths that see the same model repeatedly.
+   */
+  ensureModel(providerId: string, modelName: string): string {
+    const id = `${providerId}-${modelName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}`;
+    const existing = this.db.prepare('SELECT id FROM models WHERE id = ?').get(id);
+    if (!existing) {
+      this.db
+        .prepare('INSERT INTO models(id, name, provider_id, input_cost, output_cost) VALUES(?, ?, ?, ?, ?)')
+        .run(id, modelName, providerId, 0, 0);
+    }
+    return id;
+  }
+
   addModel(input: {
     name: string;
     providerId: string;

@@ -55,7 +55,7 @@ interface RateLimiterConfig {
 
 const RATE_LIMITS: Record<string, RateLimiterConfig> = {
   // Sensitive endpoints — tighter limits
-  ingest:  { maxRequests: 30, windowMs: 60_000 },  // 30 req/min
+  ingest:  { maxRequests: 300, windowMs: 60_000 }, // 300 req/min (local collector, incl. backfill)
   sync:    { maxRequests: 20, windowMs: 60_000 },  // 20 req/min
   mutate:  { maxRequests: 15, windowMs: 60_000 },  // 15 req/min — providers, models, config, hooks
 };
@@ -559,9 +559,10 @@ function mountRoutes(app: express.Express, repo: Repository, db: Db) {
 
       // If the hook carries request telemetry, also record it as a request.
       if (req.params.event === 'post-tool-use' && body.providerId) {
+        const resolvedModelId = repo.ensureModel(body.providerId, String(body.modelId ?? 'unknown'));
         repo.recordRequest({
           providerId: body.providerId,
-          modelId: body.modelId ?? 'unknown',
+          modelId: resolvedModelId,
           durationMs: body.durationMs ?? 0,
           tokensIn: body.tokensIn ?? 0,
           tokensOut: body.tokensOut ?? 0,
@@ -648,9 +649,13 @@ function mountRoutes(app: express.Express, repo: Repository, db: Db) {
         throw new ValidationError('providerId and modelId are required');
       }
 
+      // Ensure a model row exists so it shows up on the models page, and record
+      // the request against that stable model id (not the raw model string).
+      const resolvedModelId = repo.ensureModel(providerId, String(modelId));
+
       repo.recordRequest({
         providerId,
-        modelId,
+        modelId: resolvedModelId,
         durationMs: typeof durationMs === 'number' ? durationMs : 0,
         tokensIn: typeof tokensIn === 'number' ? tokensIn : 0,
         tokensOut: typeof tokensOut === 'number' ? tokensOut : 0,

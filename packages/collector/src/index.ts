@@ -10,6 +10,7 @@
  */
 
 import { createStorage } from '@claude-status/storage';
+import { startTranscriptWatcher, defaultProjectsDir } from './transcript-watcher.js';
 
 const API_URL = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
 const INGEST_URL = `${API_URL}/api/ingest`;
@@ -94,7 +95,7 @@ function ingestDirect(
 /**
  * Start the collector daemon.
  */
-async function startDaemon(): Promise<void> {
+async function startDaemon(backfill: boolean): Promise<void> {
   console.log('[collector] Starting Claude Status data collector...');
   console.log(`[collector] API endpoint: ${API_URL}`);
   console.log(`[collector] Ingest URL: ${INGEST_URL}`);
@@ -103,11 +104,34 @@ async function startDaemon(): Promise<void> {
   const storage = createStorage();
   const repo = storage.repository;
 
+  const projectsDir = process.env.CLAUDE_STATUS_PROJECTS_DIR || defaultProjectsDir();
+  const providerName = process.env.CLAUDE_STATUS_PROVIDER_NAME || 'Claude Code';
+  const providerType = process.env.CLAUDE_STATUS_PROVIDER_TYPE || 'anthropic';
+  const pollMs = Number(process.env.CLAUDE_STATUS_POLL_MS) || 3000;
+
   console.log('[collector] Connected to local storage');
-  console.log('[collector] Watching for Claude Code activity...');
+  console.log(`[collector] Watching transcripts: ${projectsDir}`);
+  console.log(`[collector] Attributing to provider: "${providerName}" (${providerType})`);
+  console.log(`[collector] Poll interval: ${pollMs}ms${backfill ? '  [BACKFILL enabled]' : ''}`);
   console.log('');
 
-  // Heartbeat every 5 minutes
+  const stopWatcher = startTranscriptWatcher({
+    projectsDir,
+    apiUrl: API_URL,
+    providerName,
+    providerType,
+    pollMs,
+    backfill,
+    onIngest: ({ model, tokensIn, tokensOut, durationMs, cost }) => {
+      const shortModel = model.split('-').slice(-2).join('-') || model;
+      console.log(
+        `[collector] ✓ ${shortModel} ${durationMs}ms ${tokensIn}+${tokensOut}t $${cost.toFixed(6)}`
+      );
+    },
+    onError: (msg) => console.error(`[collector] ${msg}`),
+  });
+
+  // Heartbeat every 5 minutes (liveness marker in the logs table).
   const heartbeat = () => {
     repo.addLog('debug', 'Collector heartbeat', 'collector', { timestamp: new Date().toISOString() });
   };
@@ -116,6 +140,7 @@ async function startDaemon(): Promise<void> {
 
   const shutdown = () => {
     console.log('\n[collector] Shutting down...');
+    stopWatcher();
     clearInterval(heartbeatTimer);
     storage.close();
     process.exit(0);
@@ -151,7 +176,8 @@ if (args.includes('--install')) {
   });
   storage.close();
 } else {
-  startDaemon().catch((err) => {
+  const backfill = args.includes('--backfill');
+  startDaemon(backfill).catch((err) => {
     console.error('[collector] Fatal error:', err);
     process.exit(1);
   });
