@@ -111,7 +111,8 @@ interface ServerDeps {
 }
 
 function initStorage(): ServerDeps {
-  // createStorage() already seeds on first run (isEmpty guard); no second call.
+  // Seeding is off by default (see createStorage); the dashboard shows only real
+  // ingested data. Set CLAUDE_STATUS_SEED=1 to populate demo data instead.
   const storage = createStorage();
   return storage;
 }

@@ -9,7 +9,7 @@
  *   node dist/index.js --once       # record a single request and exit
  */
 
-import { createStorage } from '@claude-status/storage';
+import { createStorage, purgeSeedData } from '@claude-status/storage';
 import { startTranscriptWatcher, defaultProjectsDir } from './transcript-watcher.js';
 
 const API_URL = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
@@ -157,6 +157,13 @@ const args = process.argv.slice(2);
 
 if (args.includes('--install')) {
   installHooks();
+} else if (args.includes('--purge-seed')) {
+  // Remove demo/seed providers and their data from an existing database.
+  const storage = createStorage();
+  const removed = purgeSeedData(storage.db);
+  storage.close();
+  console.log(`[collector] ✓ Purged ${removed} seed provider(s) and their demo data.`);
+  console.log('[collector]   Real providers (e.g. AgentRouter) were left untouched.');
 } else if (args.includes('--once')) {
   const idx = args.indexOf('--once') + 1;
   const [providerId, modelId, durationMs, tokensIn, tokensOut, cost, isError] = args.slice(idx);

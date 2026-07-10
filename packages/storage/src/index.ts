@@ -7,7 +7,7 @@ export const version = '1.0.0';
 export { openDatabase, runMigrations, resolveDbPath } from './database.js';
 export type { Db } from './database.js';
 export { Repository } from './repository.js';
-export { seedDatabase } from './seed.js';
+export { seedDatabase, purgeSeedData, SEED_PROVIDER_IDS } from './seed.js';
 export { SCHEMA_SQL } from './schema.js';
 export {
   getTursoConfig,
@@ -40,7 +40,10 @@ export interface Storage {
 /** Open the database, run migrations, optionally seed demo data, and return a Repository. */
 export function createStorage(options: StorageOptions = {}): Storage {
   const db = openDatabase(options.dbPath);
-  if (options.seed !== false) seedDatabase(db);
+  // Seeding is OFF by default so the dashboard shows only real ingested data.
+  // Opt in explicitly with `{ seed: true }` or CLAUDE_STATUS_SEED=1.
+  const seed = options.seed ?? process.env.CLAUDE_STATUS_SEED === '1';
+  if (seed) seedDatabase(db);
   const repository = new Repository(db);
   return {
     db,

@@ -106,6 +106,32 @@ function gaussian(mean: number, stdev: number): number {
   return isFinite(result) ? result : mean;
 }
 
+/** IDs of the demo providers created by seedDatabase. */
+export const SEED_PROVIDER_IDS: readonly string[] = PROVIDERS.map((p) => p.id);
+
+/**
+ * Remove demo/seed data from an existing database so the dashboard reflects only
+ * real ingested activity. Deletes the seeded providers and their requests/models
+ * (real providers like a user-added "AgentRouter" are left untouched). Returns
+ * the number of seed providers removed.
+ */
+export function purgeSeedData(db: Db): number {
+  const delReq = db.prepare('DELETE FROM requests WHERE provider_id = ?');
+  const delModel = db.prepare('DELETE FROM models WHERE provider_id = ?');
+  const delProvider = db.prepare('DELETE FROM providers WHERE id = ?');
+  let removed = 0;
+  withTransaction(db, () => {
+    for (const id of SEED_PROVIDER_IDS) {
+      const existed = db.prepare('SELECT 1 FROM providers WHERE id = ?').get(id);
+      delReq.run(id);
+      delModel.run(id);
+      delProvider.run(id);
+      if (existed) removed++;
+    }
+  });
+  return removed;
+}
+
 export function seedDatabase(db: Db, opts: { days?: number; requestsPerDay?: number } = {}): void {
   const repo = new Repository(db);
   if (!repo.isEmpty()) return;
