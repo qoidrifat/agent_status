@@ -22,3 +22,6 @@ export {
   type MCPToolResult,
   type MCPServerConfig,
 } from './mcp';
+
+// MCP stdio server (real JSON-RPC transport)
+export { createMcpServer, startStdioServer } from './mcp/server';

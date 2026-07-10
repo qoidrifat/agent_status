@@ -63,7 +63,8 @@ export class ClaudeStatusMCPServer {
     }
 
     this.isInitialized = true;
-    console.log('✓ Claude-Status MCP Server initialized');
+    // stderr — stdout is reserved for the MCP JSON-RPC stream.
+    console.error('✓ Claude-Status MCP Server initialized');
   }
 
   /**
@@ -447,9 +448,9 @@ export class ClaudeStatusMCPServer {
     return JSON.stringify(
       {
         mcpServers: {
-          'claude-status': {
+          'agent-status': {
             command: 'npx',
-            args: ['-y', 'claude-status', 'mcp'],
+            args: ['-y', 'agent-status', 'mcp'],
             env: {
               CLAUDE_STATUS_API_URL: 'http://localhost:3001',
             },
@@ -501,7 +502,7 @@ export class ClaudeStatusMCPServer {
    */
   async shutdown(): Promise<void> {
     this.isInitialized = false;
-    console.log('✓ Claude-Status MCP Server shutdown');
+    console.error('✓ Claude-Status MCP Server shutdown');
   }
 }
 

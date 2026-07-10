@@ -17,17 +17,22 @@
     "./mcp": {
       "import": "./dist/mcp/index.js",
       "types": "./dist/mcp/index.d.ts"
+    },
+    "./mcp/server": {
+      "import": "./dist/mcp/server.js",
+      "types": "./dist/mcp/server.d.ts"
     }
   },
   "scripts": {
-    "build": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts --format esm --dts --clean",
-    "dev": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts --format esm --dts --watch",
+    "build": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts src/mcp/server.ts --format esm --dts --clean",
+    "dev": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts src/mcp/server.ts --format esm --dts --watch",
     "test": "vitest",
     "test:watch": "vitest --watch",
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "zod": "^3.22.0"
   },
   "devDependencies": {
