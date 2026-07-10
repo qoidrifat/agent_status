@@ -1,19 +1,19 @@
-# Claude-Status
+# Agents-Status
 
-> **Local-first observability and monitoring platform for Claude Code**
+> **Local-first observability and monitoring platform for AI coding agents**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 
-Claude-Status is a production-ready observability platform that provides comprehensive runtime intelligence, diagnostics, telemetry, and health monitoring for Claude Code - all running locally on your machine with zero external dependencies.
+Agents-Status is a production-ready observability platform that provides comprehensive runtime intelligence, diagnostics, telemetry, and health monitoring for AI coding agents — all running locally on your machine with zero external dependencies. It works with any agent that speaks the **Model Context Protocol (MCP)**, including Claude Code, Gemini CLI, Codex CLI, Qwen CLI, and others.
 
 ## 🌟 Features
 
 ### Core Monitoring
 - **API Status Monitoring** - Track Anthropic, OpenAI, DeepSeek, OpenRouter, and custom providers
-- **Model Performance** - Monitor Claude model usage, latency, and token consumption
-- **Storage Analytics** - Track filesystem usage across Claude directories
+- **Model Performance** - Monitor model usage, latency, and token consumption across agents
+- **Storage Analytics** - Track filesystem usage across agent directories
 - **Token Analytics** - Detailed token usage tracking with cost estimation
 - **Error Intelligence** - Capture, analyze, and categorize errors with root cause analysis
 - **Latency Tracking** - Measure and optimize response times
@@ -32,7 +32,7 @@ Claude-Status is a production-ready observability platform that provides compreh
 - **Local-First** - All data stays on your machine
 - **Privacy-First** - No telemetry, tracking, or cloud dependencies
 - **CLI Tools** - Powerful command-line interface
-- **MCP Integration** - Model Context Protocol tools for Claude Code
+- **MCP Integration** - Model Context Protocol tools for any MCP-compatible agent (Claude Code, Gemini CLI, Codex CLI, Qwen CLI, …)
 
 ## 🚀 Quick Start
 
@@ -50,25 +50,46 @@ npm run start
 # Dashboard: http://localhost:5678  |  API: http://localhost:3001
 ```
 
-### Use as a Claude Code plugin
+### Connect to an AI coding agent (MCP)
 
-This repo ships a plugin manifest (`.claude-plugin/plugin.json`) and an MCP
-server config (`.mcp.json`). Load it into Claude Code directly from the repo:
+Agents-Status exposes its metrics as an **MCP server**, so any agent that
+supports the Model Context Protocol can consume them. The MCP server is the
+bundled, self-contained bin — it runs from a bare checkout with no `npm install`
+at the install site:
 
 ```bash
-# Point Claude Code at this directory
+node packages/cli/dist/cli.js mcp        # run the MCP server on stdio
+```
+
+Point your agent at that command. Common setups:
+
+**Claude Code** — this repo ships a plugin manifest (`.claude-plugin/plugin.json`)
+and an MCP config (`.mcp.json`). Load it directly:
+
+```bash
 claude --plugin-dir /path/to/agent-status
 ```
 
-The `agent-status` MCP server (`.mcp.json` → the bundled
-`packages/cli/dist/cli.js mcp`) exposes health, providers, models, tokens,
-storage, latency, and error tools. The bin is self-contained — it runs from a
-bare checkout with no `npm install` at the install site. Print the config any
-time with:
+**Gemini CLI / Codex CLI / Qwen CLI / other MCP clients** — add a server entry
+to the agent's MCP config, pointing at the bundled bin:
+
+```json
+{
+  "mcpServers": {
+    "agent-status": {
+      "command": "node",
+      "args": ["/path/to/agent-status/packages/cli/dist/cli.js", "mcp"],
+      "env": { "CLAUDE_STATUS_API_URL": "http://localhost:3001" }
+    }
+  }
+}
+```
+
+The server exposes health, providers, models, tokens, storage, latency, and
+error tools. Print the config any time with:
 
 ```bash
 node packages/cli/dist/cli.js install        # hooks + MCP config
-node packages/cli/dist/cli.js mcp            # run the MCP server on stdio
 ```
 
 > The MCP tools read from the local API, so start it first (`npm run start:api`)
@@ -86,7 +107,7 @@ http://localhost:5678
 
 ## 📊 Dashboard
 
-The dashboard provides comprehensive visibility into Claude Code operations:
+The dashboard provides comprehensive visibility into your AI coding agent operations:
 
 - **Overview** - Health score, active sessions, recent activity
 - **Providers** - API provider status and metrics
@@ -137,7 +158,7 @@ claude-status report          # Generate report
 
 ## 🏗️ Architecture
 
-Claude-Status follows Clean Architecture principles with a modular, extensible design:
+Agents-Status follows Clean Architecture principles with a modular, extensible design:
 
 ```
 packages/
@@ -148,7 +169,7 @@ packages/
 ├── telemetry/     # Telemetry collection
 ├── dashboard/     # Next.js web UI
 ├── cli/           # Command-line interface
-├── integrations/  # Claude Code hooks & MCP
+├── integrations/  # Agent hooks & MCP
 └── plugins/       # Plugin system
 ```
 
@@ -156,7 +177,7 @@ See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for detailed design documenta
 
 ## 🔌 Plugin Integration
 
-Claude-Status integrates with Claude Code via lifecycle hooks:
+Agents-Status integrates with MCP-compatible agents (e.g. Claude Code) via lifecycle hooks:
 
 - **SessionStart** - Initialize monitoring for new sessions
 - **UserPromptSubmit** - Track user interactions
@@ -175,7 +196,7 @@ Claude-Status integrates with Claude Code via lifecycle hooks:
 
 ## 📈 Health Score
 
-Claude-Status calculates an overall health score (0-100) based on:
+Agents-Status calculates an overall health score (0-100) based on:
 
 - Provider availability and performance
 - Model latency and error rates
@@ -264,7 +285,6 @@ claude-status/
 ├── scripts/           # Build and utility scripts
 ├── docs/              # Documentation (architecture, setup, guides)
 ├── public/            # Static assets
-├── CLAUDE.md          # Project instructions
 └── README.md          # This file
 ```
 
@@ -315,7 +335,7 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 ## 🙏 Acknowledgments
 
 - Inspired by [claude-mem](https://github.com/thedotmack/claude-mem) architecture
-- Built for the Claude Code community
+- Built for the AI coding agent community
 - Powered by modern web technologies
 
 ## 📞 Support
@@ -333,7 +353,7 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 
 ## 🎯 Use Cases
 
-- **Development**: Monitor Claude Code during development
+- **Development**: Monitor your AI coding agent during development
 - **Debugging**: Identify performance bottlenecks
 - **Cost Tracking**: Track token usage and costs
 - **Health Monitoring**: Ensure system reliability
@@ -342,5 +362,5 @@ MIT License - see [LICENSE](./LICENSE) file for details.
 
 ---
 
-**Made with ❤️ for the Claude Code community**
+**Made with ❤️ for the AI coding agent community**
 
