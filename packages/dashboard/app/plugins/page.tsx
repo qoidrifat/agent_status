@@ -1,0 +1,231 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useDashboardStore } from "@/lib/store";
+import { getPlugins } from "@/lib/api";
+import { TopBar } from "@/components/layout/top-bar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Puzzle, Plus, Settings, Power, Download, AlertCircle } from "lucide-react";
+
+interface Plugin {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  status: "active" | "inactive" | "error";
+  author: string;
+  lastUpdated: Date;
+  config?: Record<string, unknown>;
+}
+
+export default function PluginsPage() {
+  const { setLoading } = useDashboardStore();
+  const [plugins, setPlugins] = useState<Plugin[]>([]);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const fetchData = async () => {
+    setIsRefreshing(true);
+    setLoading(true);
+
+    try {
+      const pluginsData = await getPlugins();
+      setPlugins(pluginsData.map(p => ({
+        ...p,
+        description: `Plugin for ${p.name}`,
+        author: 'System',
+        lastUpdated: new Date(p.lastChecked),
+      })));
+    } catch (error) {
+      console.error("Failed to fetch plugins:", error);
+    } finally {
+      setIsRefreshing(false);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    void fetchData();
+    const interval = setInterval(() => { void fetchData(); }, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const activePlugins = plugins.filter(p => p.status === "active");
+  const inactivePlugins = plugins.filter(p => p.status === "inactive");
+  const errorPlugins = plugins.filter(p => p.status === "error");
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case "active": return "success" as const;
+      case "inactive": return "default" as const;
+      case "error": return "danger" as const;
+      default: return "default" as const;
+    }
+  };
+
+  return (
+    <div className="h-full">
+      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+
+      <div className="p-5">
+        {/* Page Header */}
+        <div className="mb-5 flex items-center justify-between">
+          <div>
+            <h1 className="text-h1 mb-2">Plugin Management</h1>
+            <p className="text-body text-text-secondary">
+              Extend functionality with custom plugins and integrations
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" className="gap-2">
+              <Download className="h-4 w-4" />
+              Browse Marketplace
+            </Button>
+            <Button variant="primary" className="gap-2">
+              <Plus className="h-4 w-4" />
+              Install Plugin
+            </Button>
+          </div>
+        </div>
+
+        {/* Summary Stats */}
+        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-text-muted">
+                Total Plugins
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="text-3xl font-bold text-text-primary">
+                  {plugins.length}
+                </div>
+                <Puzzle className="h-8 w-8 text-accent-primary" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-text-muted">
+                Active
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="text-3xl font-bold text-success">
+                  {activePlugins.length}
+                </div>
+                <Power className="h-8 w-8 text-success" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-text-muted">
+                Inactive
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="text-3xl font-bold text-text-muted">
+                  {inactivePlugins.length}
+                </div>
+                <Power className="h-8 w-8 text-text-muted" />
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-sm font-medium text-text-muted">
+                Errors
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex items-center justify-between">
+                <div className="text-3xl font-bold text-danger">
+                  {errorPlugins.length}
+                </div>
+                <AlertCircle className="h-8 w-8 text-danger" />
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Plugin List */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Installed Plugins</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {plugins.length > 0 ? (
+              <div className="space-y-3">
+                {plugins.map((plugin) => (
+                  <div
+                    key={plugin.id}
+                    className="flex items-start gap-4 rounded-md border border-border-subtle bg-slate-dark p-4 hover:border-accent-primary/50"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent-primary/10">
+                      <Puzzle className="h-6 w-6 text-accent-primary" />
+                    </div>
+                    <div className="flex-1">
+                      <div className="mb-2 flex items-center gap-2">
+                        <span className="font-semibold text-text-primary">{plugin.name}</span>
+                        <Badge variant="default">{plugin.version}</Badge>
+                        <Badge variant={getStatusBadgeVariant(plugin.status)}>
+                          {plugin.status}
+                        </Badge>
+                      </div>
+                      <p className="mb-2 text-sm text-text-secondary">{plugin.description}</p>
+                      <div className="flex items-center gap-4 text-xs text-text-muted">
+                        <span>By {plugin.author}</span>
+                        <span>•</span>
+                        <span>Updated {plugin.lastUpdated.toLocaleDateString()}</span>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button variant="ghost" size="sm">
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant={plugin.status === "active" ? "danger" : "success"}
+                        size="sm"
+                      >
+                        {plugin.status === "active" ? "Disable" : "Enable"}
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center py-16 text-center">
+                <Puzzle className="mb-4 h-16 w-16 text-text-muted" />
+                <h3 className="mb-2 text-lg font-semibold text-text-primary">
+                  No Plugins Installed
+                </h3>
+                <p className="mb-6 max-w-md text-sm text-text-secondary">
+                  Extend Claude-Status with custom plugins. Browse the marketplace to find
+                  plugins for logging, metrics export, notifications, and more.
+                </p>
+                <div className="flex gap-2">
+                  <Button variant="primary" className="gap-2">
+                    <Download className="h-4 w-4" />
+                    Browse Marketplace
+                  </Button>
+                  <Button variant="secondary" className="gap-2">
+                    <Plus className="h-4 w-4" />
+                    Install from File
+                  </Button>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

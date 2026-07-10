@@ -1,0 +1,285 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================
+   Claude Status — Glassmorphism Design System
+   Philosophy: Deep. Glassy. Premium.
+   ============================================ */
+
+@layer base {
+  :root {
+    /* Foundation Colors */
+    --deep-space: 11 15 20;
+    --bg-deep: 6 10 19;
+    --midnight: 17 24 39;
+    --slate-dark: 22 31 43;
+    --slate-card: 24 34 49;
+
+    /* Borders */
+    --border-subtle: 38 50 68;
+    --border-muted: 30 41 59;
+
+    /* Text Hierarchy */
+    --text-primary: 248 250 252;
+    --text-secondary: 203 213 225;
+    --text-muted: 148 163 184;
+    --text-disabled: 100 116 139;
+
+    /* Accent System */
+    --accent-primary: 94 234 212;
+    --accent-hover: 45 212 191;
+    --accent-subtle: 20 184 166;
+
+    /* Semantic Colors */
+    --success: 16 185 129;
+    --success-bg: 6 78 59;
+    --warning: 245 158 11;
+    --warning-bg: 120 53 15;
+    --danger: 239 68 68;
+    --danger-bg: 127 29 29;
+    --info: 56 189 248;
+    --info-bg: 12 74 110;
+
+    /* Shadcn UI Variables */
+    --background: 11 15 20;
+    --foreground: 248 250 252;
+    --card: 24 34 49;
+    --card-foreground: 248 250 252;
+    --popover: 22 31 43;
+    --popover-foreground: 248 250 252;
+    --primary: 94 234 212;
+    --primary-foreground: 11 15 20;
+    --secondary: 22 31 43;
+    --secondary-foreground: 248 250 252;
+    --muted: 30 41 59;
+    --muted-foreground: 148 163 184;
+    --accent: 94 234 212;
+    --accent-foreground: 11 15 20;
+    --destructive: 239 68 68;
+    --destructive-foreground: 248 250 252;
+    --border: 38 50 68;
+    --input: 38 50 68;
+    --ring: 94 234 212;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border-subtle;
+  }
+
+  html {
+    @apply antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-[#060a13] text-text-primary;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  /* Ambient Background Layer */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 900px 600px at 15% 20%, rgba(0, 230, 200, 0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 700px 500px at 80% 75%, rgba(96, 165, 250, 0.03) 0%, transparent 70%),
+      radial-gradient(ellipse 500px 400px at 50% 10%, rgba(167, 139, 250, 0.025) 0%, transparent 70%);
+  }
+
+  /* Typography Hierarchy */
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold text-text-primary;
+  }
+
+  h1 { @apply text-4xl leading-tight tracking-tight; }
+  h2 { @apply text-3xl leading-tight; }
+  h3 { @apply text-xl leading-normal; }
+
+  p {
+    @apply text-base text-text-secondary leading-relaxed;
+  }
+
+  /* Focus Styles */
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent-primary ring-offset-2 ring-offset-deep-space;
+  }
+
+  /* Selection */
+  ::selection {
+    @apply bg-accent-primary/20 text-text-primary;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { @apply w-1.5 h-1.5; }
+  ::-webkit-scrollbar-track { @apply bg-transparent; }
+  ::-webkit-scrollbar-thumb { @apply bg-white/10 rounded-full; }
+  ::-webkit-scrollbar-thumb:hover { @apply bg-white/15; }
+}
+
+@layer components {
+  /* Glass Card */
+  .glass {
+    background: var(--bg-panel, rgba(14, 22, 40, 0.55));
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 1rem;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04) inset;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 30%, rgba(255,255,255,0.08) 50%, rgba(255,255,255,0.06) 70%, transparent 100%);
+    border-radius: 1rem 1rem 0 0;
+    z-index: 1;
+  }
+
+  .glass:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  /* Glass Sidebar */
+  .glass-sidebar {
+    background: rgba(10, 16, 30, 0.72);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Glass Status Bar */
+  .glass-statusbar {
+    background: rgba(10, 16, 30, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  /* Card Variants */
+  .card-elevated {
+    @apply bg-slate-dark shadow-lg;
+  }
+
+  .card-interactive {
+    @apply transition-all duration-base hover:border-border-muted hover:shadow-md;
+  }
+
+  /* Status Indicators */
+  .status-dot {
+    @apply inline-block w-1.5 h-1.5 rounded-full;
+  }
+  .status-dot-healthy { @apply bg-success shadow-[0_0_6px_rgba(52,211,153,0.4)]; }
+  .status-dot-warning { @apply bg-warning shadow-[0_0_6px_rgba(251,191,36,0.4)]; }
+  .status-dot-danger { @apply bg-danger shadow-[0_0_6px_rgba(248,113,113,0.4)]; }
+  .status-dot-info { @apply bg-info shadow-[0_0_6px_rgba(96,165,250,0.4)]; }
+
+  /* Health Score Colors */
+  .health-excellent { @apply text-success; }
+  .health-good { @apply text-info; }
+  .health-warning { @apply text-warning; }
+  .health-critical { @apply text-danger; }
+
+  /* Metric Cards */
+  .metric-card {
+    @apply p-4 rounded-lg border border-border-subtle bg-slate-card;
+  }
+  .metric-card-success { @apply bg-success-bg/20 border-success/30; }
+  .metric-card-warning { @apply bg-warning-bg/20 border-warning/30; }
+  .metric-card-danger { @apply bg-danger-bg/20 border-danger/30; }
+  .metric-card-info { @apply bg-info-bg/20 border-info/30; }
+
+  /* Empty States */
+  .empty-state {
+    @apply flex flex-col items-center justify-center py-12 text-center;
+  }
+  .empty-state-icon { @apply w-12 h-12 mb-4 text-text-muted opacity-50; }
+  .empty-state-title { @apply text-lg font-medium text-text-primary mb-2; }
+  .empty-state-description { @apply text-sm text-text-muted max-w-md; }
+
+  /* Loading States */
+  .skeleton { @apply animate-pulse-subtle bg-slate-dark rounded; }
+
+  /* Badge Variants */
+  .badge-success { @apply bg-success-bg text-success border-success/30; }
+  .badge-warning { @apply bg-warning-bg text-warning border-warning/30; }
+  .badge-danger { @apply bg-danger-bg text-danger border-danger/30; }
+  .badge-info { @apply bg-info-bg text-info border-info/30; }
+
+  /* Buttons */
+  .btn-primary {
+    @apply bg-accent-primary text-deep-space hover:bg-accent-hover transition-all duration-fast;
+  }
+  .btn-secondary {
+    @apply bg-slate-dark text-text-primary border border-border-subtle hover:bg-slate-card transition-all duration-fast;
+  }
+  .btn-ghost {
+    @apply text-text-secondary hover:text-text-primary hover:bg-slate-dark transition-all duration-fast;
+  }
+
+  /* Gradient Utilities */
+  .gradient-subtle {
+    background: linear-gradient(180deg, rgba(94, 234, 212, 0.05) 0%, rgba(94, 234, 212, 0) 100%);
+  }
+
+  /* KPI Sparkline */
+  .sparkline-teal { stroke: #5EEAD4; fill: none; stroke-width: 1.5; opacity: 0.6; }
+  .sparkline-blue { stroke: #38BDF8; fill: none; stroke-width: 1.5; opacity: 0.6; }
+  .sparkline-purple { stroke: #A78BFA; fill: none; stroke-width: 1.5; opacity: 0.6; }
+  .sparkline-yellow { stroke: #FBBF24; fill: none; stroke-width: 1.5; opacity: 0.6; }
+  .sparkline-red { stroke: #F87171; fill: none; stroke-width: 1.5; opacity: 0.6; }
+}
+
+@layer utilities {
+  .text-display { @apply text-5xl font-bold leading-none tracking-tight; }
+  .text-h1 { @apply text-4xl font-semibold leading-tight tracking-tight; }
+  .text-h2 { @apply text-3xl font-semibold leading-tight; }
+  .text-h3 { @apply text-xl font-semibold leading-normal; }
+  .text-body { @apply text-base font-normal leading-relaxed; }
+  .text-caption { @apply text-sm font-normal text-text-muted; }
+
+  .section-spacing { @apply space-y-12; }
+  .card-spacing { @apply space-y-6; }
+  .content-spacing { @apply space-y-4; }
+
+  /* Animation Utility */
+  .animate-in { @apply animate-fade-in; }
+  .animate-out { @apply animate-fade-out; }
+
+  .glass-subtle {
+    @apply bg-slate-card/50 backdrop-blur-sm;
+  }
+}
+
+/* Print Styles */
+@media print {
+  body { @apply bg-white text-black; }
+  .no-print { @apply hidden; }
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

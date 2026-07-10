@@ -1,0 +1,46 @@
+{
+  "name": "@claude-status/storage",
+  "version": "1.0.0",
+  "description": "Data persistence layer for Claude Status - SQLite, migrations, repositories, and caching",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup && node scripts/fix-imports.js",
+    "dev": "tsup --watch",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "migrate": "node dist/migrations/migrate.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "date-fns": "^3.0.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "keywords": [
+    "claude-status",
+    "storage",
+    "sqlite",
+    "database",
+    "repository"
+  ],
+  "author": "Claude Status Team",
+  "license": "MIT"
+}

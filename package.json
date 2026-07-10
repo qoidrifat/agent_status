@@ -1,0 +1,63 @@
+{
+  "name": "claude-status",
+  "version": "1.0.0",
+  "description": "Local observability and monitoring platform for Claude Code",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "dev": "npm run dev --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "clean": "npm run clean --workspaces --if-present && rm -rf node_modules",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "start": "bash scripts/start.sh",
+    "start:api": "bash scripts/start.sh --api-only",
+    "start:dash": "bash scripts/start.sh --dash-only"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "monitoring",
+    "observability",
+    "diagnostics",
+    "telemetry",
+    "analytics",
+    "health-monitoring",
+    "local-first"
+  ],
+  "author": "Claude Status Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0",
+    "npm": ">=10.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qoidrifat/agent-status.git"
+  },
+  "bugs": {
+    "url": "https://github.com/qoidrifat/agent-status/issues"
+  },
+  "homepage": "https://github.com/qoidrifat/agent-status#readme",
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@typescript-eslint/eslint-plugin": "^6.19.0",
+    "@typescript-eslint/parser": "^6.19.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-import": "^2.29.1",
+    "prettier": "^3.2.4",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.5.0",
+    "browserslist": "^4.28.4",
+    "caniuse-lite": "^1.0.30001799"
+  }
+}

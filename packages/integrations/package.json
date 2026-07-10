@@ -1,0 +1,48 @@
+{
+  "name": "@claude-status/integrations",
+  "version": "1.0.0",
+  "description": "External integrations for Claude Status - Claude Code hooks and MCP server",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    },
+    "./claude-code": {
+      "import": "./dist/claude-code/index.js",
+      "types": "./dist/claude-code/index.d.ts"
+    },
+    "./mcp": {
+      "import": "./dist/mcp/index.js",
+      "types": "./dist/mcp/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts --format esm --dts --clean",
+    "dev": "tsup src/index.ts src/claude-code/index.ts src/mcp/index.ts --format esm --dts --watch",
+    "test": "vitest",
+    "test:watch": "vitest --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.0"
+  },
+  "keywords": [
+    "claude-status",
+    "integrations",
+    "claude-code",
+    "mcp",
+    "hooks"
+  ],
+  "author": "Claude Status Team",
+  "license": "MIT"
+}
