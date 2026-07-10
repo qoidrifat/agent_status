@@ -17,9 +17,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "verify:bin": "node scripts/verify-bin.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
-    "start": "bash scripts/start.sh",
-    "start:api": "bash scripts/start.sh --api-only",
-    "start:dash": "bash scripts/start.sh --dash-only"
+    "start": "node scripts/start.mjs",
+    "start:api": "node scripts/start.mjs --api-only",
+    "start:dash": "node scripts/start.mjs --dash-only"
   },
   "keywords": [
     "claude",
