@@ -13,20 +13,27 @@
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { createRequire } from 'node:module';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const API_PORT = process.env.PORT ?? '3001';
 const DASH_PORT = process.env.DASHBOARD_PORT ?? '5678';
 const isWin = process.platform === 'win32';
 
+// Resolve the Next.js bin from the dashboard package so we can run it with
+// `node <bin>` directly — spawning npm/npm.cmd without a shell throws EINVAL on
+// modern Node for Windows, and spawning with a shell trips DEP0190. Running the
+// resolved JS entry through the current Node avoids both.
+const require = createRequire(join(ROOT, 'packages/dashboard/package.json'));
+const NEXT_BIN = require.resolve('next/dist/bin/next');
+
 const children = [];
 
 /** Spawn a long-running child in a package dir; track it for shutdown. */
-function launch(label, cwd, command, args, { shell = false } = {}) {
+function launch(label, cwd, command, args) {
   const child = spawn(command, args, {
     cwd: join(ROOT, cwd),
     stdio: 'inherit',
-    shell,
   });
   child.on('error', (err) => {
     console.error(`  ✕ ${label} failed to start: ${err.message}`);
@@ -63,14 +70,19 @@ function shutdown(exitCode = 0) {
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
-// `npm` is a shell script/batch file — on Windows it must be run through a shell.
+// Dashboard runs Next.js directly through Node — no npm, no shell.
 function startApi() {
   console.log(`■ Starting API server on port ${API_PORT}...`);
   launch('API server', 'packages/api', process.execPath, ['dist/index.js']);
 }
 function startDashboard() {
   console.log(`■ Starting Dashboard on port ${DASH_PORT}...`);
-  launch('Dashboard', 'packages/dashboard', 'npm', ['run', 'dev'], { shell: isWin });
+  launch('Dashboard', 'packages/dashboard', process.execPath, [
+    NEXT_BIN,
+    'dev',
+    '--port',
+    DASH_PORT,
+  ]);
 }
 function startCollector() {
   console.log('■ Starting Data Collector...');

@@ -11,15 +11,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Claude Status - Observability Platform",
-  description: "Local-first monitoring and observability for Claude Code",
+  metadataBase: new URL(process.env.DASHBOARD_URL ?? "http://localhost:5678"),
+  title: "Agents-Status - Observability Platform",
+  description: "Local-first monitoring and observability for AI coding agents",
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
   },
   openGraph: {
-    title: "Claude Status",
-    description: "Local-first monitoring and observability for Claude Code",
+    title: "Agents-Status",
+    description: "Local-first monitoring and observability for AI coding agents",
     images: "/logo.png",
   },
 };
