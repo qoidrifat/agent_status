@@ -60,17 +60,19 @@ server config (`.mcp.json`). Load it into Claude Code directly from the repo:
 claude --plugin-dir /path/to/agent-status
 ```
 
-The `agent-status` MCP server (`.mcp.json` → `npx -y agent-status mcp`) exposes
-health, providers, models, tokens, storage, latency, and error tools. Print the
-config any time with:
+The `agent-status` MCP server (`.mcp.json` → the bundled
+`packages/cli/dist/cli.js mcp`) exposes health, providers, models, tokens,
+storage, latency, and error tools. The bin is self-contained — it runs from a
+bare checkout with no `npm install` at the install site. Print the config any
+time with:
 
 ```bash
 node packages/cli/dist/cli.js install        # hooks + MCP config
 node packages/cli/dist/cli.js mcp            # run the MCP server on stdio
 ```
 
-> Note: `npx agent-status` requires publishing the CLI to npm first. Until then,
-> invoke the built CLI at `packages/cli/dist/cli.js` as shown above.
+> The MCP tools read from the local API, so start it first (`npm run start:api`)
+> to get live data instead of connection errors.
 
 ### Access Dashboard
 
