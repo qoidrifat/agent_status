@@ -685,6 +685,42 @@ function mountRoutes(app: express.Express, repo: Repository, db: Db) {
       });
     }
   });
+
+  // ---------- provider health checks ----------
+
+  app.post(
+    '/api/providers/:id/health',
+    createRateLimiter(RATE_LIMITS.mutate),
+    (req: Request, res: Response) => {
+      try {
+        const { id } = req.params;
+        const { ok, latencyMs, statusCode, error } = req.body ?? {};
+
+        if (typeof ok !== 'boolean') {
+          throw new ValidationError('ok (boolean) is required');
+        }
+
+        repo.recordHealthCheck({
+          providerId: id,
+          ok,
+          latencyMs: typeof latencyMs === 'number' ? latencyMs : null,
+          statusCode: typeof statusCode === 'number' ? statusCode : null,
+          error: error ?? null,
+        });
+
+        // Notify WebSocket clients: provider health updated
+        notifyAllClients(app, repo);
+
+        res.json({ ok: true });
+      } catch (err) {
+        if (err instanceof ApiError) throw err;
+        res.status(500).json({
+          error: 'Failed to record health check',
+          message: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }
+  );
 }
 
 // ---- websocket ------------------------------------------------------------

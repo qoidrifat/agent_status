@@ -37,6 +37,8 @@ export interface ProviderSummary {
   lastChecked: string;
   errorRate: number;
   requestCount: number;
+  /** Configured base URL, when set (used by the background health prober). */
+  apiUrl?: string;
 }
 
 export interface ProviderDetails {

@@ -43,6 +43,17 @@ CREATE INDEX IF NOT EXISTS idx_requests_ts ON requests(ts);
 CREATE INDEX IF NOT EXISTS idx_requests_provider ON requests(provider_id);
 CREATE INDEX IF NOT EXISTS idx_requests_model ON requests(model_id);
 
+CREATE TABLE IF NOT EXISTS health_checks (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_id TEXT NOT NULL,
+  ts          INTEGER NOT NULL,
+  ok          INTEGER NOT NULL DEFAULT 0,
+  latency_ms  REAL,
+  status_code INTEGER,
+  error       TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_health_provider_ts ON health_checks(provider_id, ts);
+
 CREATE TABLE IF NOT EXISTS storage_samples (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   ts         INTEGER NOT NULL,

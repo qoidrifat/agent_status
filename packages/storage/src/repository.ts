@@ -61,12 +61,13 @@ export class Repository {
   // ---- Providers ---------------------------------------------------------
   getProviders(range?: string): ProviderSummary[] {
     const since = Date.now() - rangeToMs(range);
-    const providers = this.db.prepare('SELECT id, name, type, status, uptime, last_checked FROM providers ORDER BY name').all() as Array<{
+    const providers = this.db.prepare('SELECT id, name, type, status, uptime, api_url, last_checked FROM providers ORDER BY name').all() as Array<{
       id: string;
       name: string;
       type: string;
       status: string;
       uptime: number;
+      api_url: string | null;
       last_checked: number;
     }>;
     const reqs = this.requestsSince(since);
@@ -74,7 +75,9 @@ export class Repository {
       const pr = reqs.filter((r) => r.provider_id === p.id);
       const errors = pr.filter((r) => r.is_error === 1).length;
       const errorRate = pr.length ? round((errors / pr.length) * 100) : 0;
-      const responseTime = avg(pr.map((r) => r.duration_ms));
+      // Prefer real request latency; fall back to health-probe latency so a
+      // provider with no traffic yet still reports a live response time.
+      const responseTime = pr.length ? avg(pr.map((r) => r.duration_ms)) : this.healthLatency(p.id, since);
       return {
         id: p.id,
         name: p.name,
@@ -85,6 +88,7 @@ export class Repository {
         lastChecked: new Date(p.last_checked).toISOString(),
         errorRate,
         requestCount: pr.length,
+        apiUrl: p.api_url ?? undefined,
       };
     });
   }
@@ -732,6 +736,78 @@ export class Repository {
       errorRate: 0,
       requestCount: 0,
     };
+  }
+
+  // ---- Provider health checks -------------------------------------------
+
+  /** Providers that have an api_url set, for the background prober to ping. */
+  listProvidersForHealth(): Array<{ id: string; name: string; apiUrl: string }> {
+    const rows = this.db
+      .prepare("SELECT id, name, api_url FROM providers WHERE api_url IS NOT NULL AND api_url != ''")
+      .all() as Array<{ id: string; name: string; api_url: string }>;
+    return rows.map((r) => ({ id: r.id, name: r.name, apiUrl: r.api_url }));
+  }
+
+  /**
+   * Record one health probe result and refresh the provider's rolling uptime,
+   * status, and last_checked. Uptime is the success ratio over the recent
+   * window of checks so a single blip does not zero it out.
+   */
+  recordHealthCheck(input: {
+    providerId: string;
+    ok: boolean;
+    latencyMs?: number | null;
+    statusCode?: number | null;
+    error?: string | null;
+    ts?: number;
+  }): void {
+    const ts = input.ts ?? Date.now();
+    this.db
+      .prepare(
+        'INSERT INTO health_checks(provider_id, ts, ok, latency_ms, status_code, error) VALUES(?, ?, ?, ?, ?, ?)'
+      )
+      .run(
+        input.providerId,
+        ts,
+        input.ok ? 1 : 0,
+        input.latencyMs ?? null,
+        input.statusCode ?? null,
+        input.error ?? null
+      );
+
+    // Rolling uptime over the last 24h of checks (bounded to a sane count).
+    const since = ts - 24 * 60 * 60 * 1000;
+    const agg = this.db
+      .prepare(
+        `SELECT
+           COUNT(*) AS total,
+           SUM(ok) AS up
+         FROM (
+           SELECT ok FROM health_checks
+           WHERE provider_id = ? AND ts >= ?
+           ORDER BY ts DESC LIMIT 500
+         )`
+      )
+      .get(input.providerId, since) as { total: number; up: number | null };
+
+    const total = agg.total || 0;
+    const up = agg.up ?? 0;
+    const uptime = total > 0 ? round((up / total) * 100) : input.ok ? 100 : 0;
+    const status = this.deriveStatus(0, uptime);
+
+    this.db
+      .prepare('UPDATE providers SET uptime = ?, status = ?, last_checked = ? WHERE id = ?')
+      .run(uptime, status, ts, input.providerId);
+  }
+
+  /** Average probe latency (ms) over the recent window, per provider id. */
+  private healthLatency(providerId: string, sinceMs: number): number {
+    const rows = this.db
+      .prepare(
+        'SELECT latency_ms FROM health_checks WHERE provider_id = ? AND ts >= ? AND ok = 1 AND latency_ms IS NOT NULL ORDER BY ts DESC LIMIT 100'
+      )
+      .all(providerId, sinceMs) as Array<{ latency_ms: number }>;
+    return avg(rows.map((r) => r.latency_ms));
   }
 
   // ---- Model Management -------------------------------------------------

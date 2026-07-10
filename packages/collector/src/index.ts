@@ -11,6 +11,7 @@
 
 import { createStorage, purgeSeedData } from '@claude-status/storage';
 import { startTranscriptWatcher, defaultProjectsDir } from './transcript-watcher.js';
+import { startProviderProber } from './provider-prober.js';
 
 const API_URL = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
 const INGEST_URL = `${API_URL}/api/ingest`;
@@ -131,6 +132,20 @@ async function startDaemon(backfill: boolean): Promise<void> {
     onError: (msg) => console.error(`[collector] ${msg}`),
   });
 
+  // Provider prober: ping each provider's api_url so uptime/latency/status stay
+  // live even for providers with no traffic yet.
+  const healthIntervalMs = Number(process.env.CLAUDE_STATUS_HEALTH_MS) || 30_000;
+  console.log(`[collector] Probing provider health every ${healthIntervalMs}ms`);
+  const stopProber = startProviderProber({
+    apiUrl: API_URL,
+    intervalMs: healthIntervalMs,
+    onProbe: ({ name, ok, latencyMs, statusCode }) => {
+      const state = ok ? `up ${latencyMs}ms (HTTP ${statusCode})` : 'DOWN';
+      console.log(`[collector] ⚕ ${name}: ${state}`);
+    },
+    onError: (msg) => console.error(`[collector] ${msg}`),
+  });
+
   // Heartbeat every 5 minutes (liveness marker in the logs table).
   const heartbeat = () => {
     repo.addLog('debug', 'Collector heartbeat', 'collector', { timestamp: new Date().toISOString() });
@@ -141,6 +156,7 @@ async function startDaemon(backfill: boolean): Promise<void> {
   const shutdown = () => {
     console.log('\n[collector] Shutting down...');
     stopWatcher();
+    stopProber();
     clearInterval(heartbeatTimer);
     storage.close();
     process.exit(0);
