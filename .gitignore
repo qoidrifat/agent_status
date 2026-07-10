@@ -14,6 +14,12 @@ build/
 .next/
 out/
 
+# ...except the bundled, self-contained CLI bin that the Claude Code plugin
+# ships and runs directly (no npm install at the install site).
+!packages/cli/dist/
+packages/cli/dist/*
+!packages/cli/dist/cli.js
+
 # Misc
 .DS_Store
 *.pem

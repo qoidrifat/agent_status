@@ -36,28 +36,41 @@ Claude-Status is a production-ready observability platform that provides compreh
 
 ## 🚀 Quick Start
 
-### Installation
+### Run locally (from source)
 
 ```bash
-# Install globally via npm
-npm install -g claude-status
+# Clone and install
+git clone https://github.com/qoidrifat/agent-status.git
+cd agent-status
+npm install
+npm run build
 
-# Install the plugin
-claude-status install
-
-# Restart Claude Code
+# Start the API + dashboard
+npm run start
+# Dashboard: http://localhost:5678  |  API: http://localhost:3001
 ```
 
-### Alternative Installation
+### Use as a Claude Code plugin
+
+This repo ships a plugin manifest (`.claude-plugin/plugin.json`) and an MCP
+server config (`.mcp.json`). Load it into Claude Code directly from the repo:
 
 ```bash
-# Using npx (no global install)
-npx claude-status install
-
-# Or via Claude Code plugin marketplace
-/plugin marketplace add claude-status
-/plugin install claude-status
+# Point Claude Code at this directory
+claude --plugin-dir /path/to/agent-status
 ```
+
+The `agent-status` MCP server (`.mcp.json` → `npx -y agent-status mcp`) exposes
+health, providers, models, tokens, storage, latency, and error tools. Print the
+config any time with:
+
+```bash
+node packages/cli/dist/cli.js install        # hooks + MCP config
+node packages/cli/dist/cli.js mcp            # run the MCP server on stdio
+```
+
+> Note: `npx agent-status` requires publishing the CLI to npm first. Until then,
+> invoke the built CLI at `packages/cli/dist/cli.js` as shown above.
 
 ### Access Dashboard
 

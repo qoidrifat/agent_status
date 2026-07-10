@@ -1,0 +1,18 @@
+{
+  "name": "agent-status",
+  "description": "Local-first observability and monitoring for Claude Code: health, providers, models, tokens, storage, latency, and errors, surfaced as MCP tools plus a local dashboard.",
+  "version": "1.0.0",
+  "author": {
+    "name": "qoidrifat"
+  },
+  "homepage": "https://github.com/qoidrifat/agent-status#readme",
+  "repository": "https://github.com/qoidrifat/agent-status",
+  "license": "MIT",
+  "keywords": [
+    "observability",
+    "monitoring",
+    "diagnostics",
+    "local-first",
+    "mcp"
+  ]
+}

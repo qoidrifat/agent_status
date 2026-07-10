@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "agent-status": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/packages/cli/dist/cli.js", "mcp"],
+      "env": {
+        "CLAUDE_STATUS_API_URL": "http://localhost:3001"
+      }
+    }
+  }
+}
