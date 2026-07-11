@@ -1,5 +1,5 @@
 /**
- * SQLite schema for Claude Status.
+ * SQLite schema for Agent Status.
  * Tables are created idempotently on startup via runMigrations().
  */
 

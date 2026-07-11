@@ -3,18 +3,39 @@
  * Uses Node's built-in `node:sqlite` (no native compilation required).
  */
 import { DatabaseSync } from 'node:sqlite';
-import { existsSync, mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { SCHEMA_SQL } from './schema.js';
 
 export type Db = DatabaseSync;
 
-/** Resolve the database file path (env override, else ~/.claude-status/claude-status.db). */
+/** Resolve the database file path (env override, else ~/.agent-status/agent-status.db). */
 export function resolveDbPath(explicit?: string): string {
   if (explicit) return explicit;
-  if (process.env.CLAUDE_STATUS_DB) return process.env.CLAUDE_STATUS_DB;
-  return join(homedir(), '.claude-status', 'claude-status.db');
+  if (process.env.AGENT_STATUS_DB) return process.env.AGENT_STATUS_DB;
+  return join(homedir(), '.agent-status', 'agent-status.db');
+}
+
+/**
+ * One-time migration from the pre-rename location. If the new DB does not exist
+ * yet but the old ~/.claude-status/claude-status.db does, copy it over so
+ * existing history survives the claude-status -> agent-status rename.
+ */
+function migrateLegacyDb(newPath: string): void {
+  if (existsSync(newPath)) return;
+  const legacy = join(homedir(), '.claude-status', 'claude-status.db');
+  if (!existsSync(legacy)) return;
+  try {
+    copyFileSync(legacy, newPath);
+    // Best-effort: also carry over the WAL/SHM sidecars if present.
+    for (const ext of ['-wal', '-shm']) {
+      if (existsSync(legacy + ext)) copyFileSync(legacy + ext, newPath + ext);
+    }
+    console.log('[storage] Migrated database from ~/.claude-status to ~/.agent-status');
+  } catch (err) {
+    console.warn('[storage] Legacy DB migration skipped:', err instanceof Error ? err.message : err);
+  }
 }
 
 export function openDatabase(dbPath?: string): Db {
@@ -22,6 +43,7 @@ export function openDatabase(dbPath?: string): Db {
   if (path !== ':memory:') {
     const dir = dirname(path);
     if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+    migrateLegacyDb(path);
   }
   const db = new DatabaseSync(path);
   db.exec('PRAGMA busy_timeout = 5000');

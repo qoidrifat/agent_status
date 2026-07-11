@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/telemetry",
+  "name": "@agent-status/telemetry",
   "version": "1.0.0",
-  "description": "Telemetry collection and aggregation for Claude Status",
+  "description": "Telemetry collection and aggregation for Agent Status",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -30,11 +30,11 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "telemetry",
     "metrics",
     "aggregation"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

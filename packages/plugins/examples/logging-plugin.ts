@@ -47,8 +47,8 @@ export class LoggingPlugin extends BasePlugin {
       name: "Enhanced Logging Plugin",
       version: "1.0.0",
       description: "Provides enhanced logging capabilities with file rotation and custom formatting",
-      author: "Claude Status Team",
-      homepage: "https://github.com/claude-status/plugins/logging",
+      author: "Agent Status Team",
+      homepage: "https://github.com/agent-status/plugins/logging",
       license: "MIT",
       tags: ["logging", "monitoring", "debugging"],
     };
@@ -57,7 +57,7 @@ export class LoggingPlugin extends BasePlugin {
       enabled: true,
       settings: {
         logLevel: "info",
-        logFile: "./logs/claude-status.log",
+        logFile: "./logs/agent-status.log",
         maxFileSize: 10 * 1024 * 1024, // 10MB
         maxFiles: 5,
         format: "json",

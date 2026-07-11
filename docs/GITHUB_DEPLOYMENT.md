@@ -1,6 +1,6 @@
-# GitHub Deployment Guide for Claude-Status
+# GitHub Deployment Guide for Agent-Status
 
-This guide provides step-by-step instructions for deploying Claude-Status to GitHub and integrating it with Claude Code.
+This guide provides step-by-step instructions for deploying Agent-Status to GitHub and integrating it with Claude Code.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ This guide provides step-by-step instructions for deploying Claude-Status to Git
 ### 1.1 Initialize Git Repository (if not already done)
 
 ```bash
-cd D:/Workspace/claude-status
+cd D:/Workspace/agent-status
 git init
 ```
 
@@ -37,14 +37,14 @@ The project already includes a comprehensive `.gitignore` file that excludes:
 npm run build
 
 # Expected output: All packages build successfully
-# ✓ @claude-status/api
-# ✓ @claude-status/cli
-# ✓ @claude-status/core
-# ✓ @claude-status/integrations (with Claude Code hooks & MCP server)
-# ✓ @claude-status/monitor
-# ✓ @claude-status/plugins
-# ✓ @claude-status/storage
-# ✓ @claude-status/telemetry
+# ✓ @agent-status/api
+# ✓ @agent-status/cli
+# ✓ @agent-status/core
+# ✓ @agent-status/integrations (with Claude Code hooks & MCP server)
+# ✓ @agent-status/monitor
+# ✓ @agent-status/plugins
+# ✓ @agent-status/storage
+# ✓ @agent-status/telemetry
 ```
 
 ### 2.2 Verify Dashboard is Running
@@ -59,10 +59,10 @@ npm run dev
 ### 2.3 Verify CLI Works
 
 ```bash
-claude-status --version
+agent-status --version
 # Output: 1.0.0
 
-claude-status --help
+agent-status --help
 # Should display all available commands
 ```
 
@@ -96,7 +96,7 @@ git status
 ### 4.2 Create Initial Commit
 
 ```bash
-git commit -m "feat: initial commit - Claude-Status v1.0.0
+git commit -m "feat: initial commit - Agent-Status v1.0.0
 
 - Implemented core monitoring engine
 - Added Claude Code hook integration
@@ -112,7 +112,7 @@ git commit -m "feat: initial commit - Claude-Status v1.0.0
 ### 5.1 Via GitHub Web Interface
 
 1. Go to https://github.com/new
-2. Repository name: `claude-status`
+2. Repository name: `agent-status`
 3. Description: "Local-first observability platform for Claude Code"
 4. Visibility: Public or Private (your choice)
 5. **DO NOT** initialize with README, .gitignore, or license (we already have these)
@@ -124,7 +124,7 @@ git commit -m "feat: initial commit - Claude-Status v1.0.0
 # Install GitHub CLI if not already installed
 # https://cli.github.com/
 
-gh repo create claude-status --public --source=. --remote=origin --push
+gh repo create agent-status --public --source=. --remote=origin --push
 ```
 
 ## 6. Push to GitHub
@@ -133,7 +133,7 @@ gh repo create claude-status --public --source=. --remote=origin --push
 
 ```bash
 # Replace YOUR_USERNAME with your GitHub username
-git remote add origin https://github.com/YOUR_USERNAME/claude-status.git
+git remote add origin https://github.com/YOUR_USERNAME/agent-status.git
 
 # Verify remote was added
 git remote -v
@@ -161,7 +161,7 @@ git log --oneline
 
 ## 7. Claude Code Integration
 
-### 7.1 Install Claude-Status Globally
+### 7.1 Install Agent-Status Globally
 
 ```bash
 npm install -g .
@@ -209,18 +209,18 @@ Add to your Claude Code configuration (`~/.config/claude/config.json`):
 ```json
 {
   "mcpServers": {
-    "claude-status": {
+    "agent-status": {
       "command": "npx",
-      "args": ["-y", "claude-status", "mcp"],
+      "args": ["-y", "agent-status", "mcp"],
       "env": {
-        "CLAUDE_STATUS_API_URL": "http://localhost:5678"
+        "AGENT_STATUS_API_URL": "http://localhost:5678"
       }
     }
   }
 }
 ```
 
-### 7.4 Start Claude-Status Services
+### 7.4 Start Agent-Status Services
 
 ```bash
 # Start the dashboard (in background)
@@ -228,7 +228,7 @@ cd packages/dashboard
 npm run dev &
 
 # Or use the CLI
-claude-status dashboard
+agent-status dashboard
 ```
 
 ## 8. Verify Integration
@@ -245,20 +245,20 @@ claude-status dashboard
 In Claude Code, try these commands:
 
 ```
-/mcp claude_status_health
-/mcp claude_status_providers
-/mcp claude_status_models
+/mcp agent_status_health
+/mcp agent_status_providers
+/mcp agent_status_models
 ```
 
 ### 8.3 Test CLI Commands
 
 ```bash
-claude-status health
-claude-status providers
-claude-status models
-claude-status storage
-claude-status tokens
-claude-status errors
+agent-status health
+agent-status providers
+agent-status models
+agent-status storage
+agent-status tokens
+agent-status errors
 ```
 
 ## 9. Continuous Deployment
@@ -427,26 +427,26 @@ npm run clean
 npm link
 ```
 
-### Claude-Status Commands
+### Agent-Status Commands
 
 ```bash
 # Show version
-claude-status --version
+agent-status --version
 
 # Show help
-claude-status --help
+agent-status --help
 
 # Initialize monitoring
-claude-status init
+agent-status init
 
 # Show health status
-claude-status health
+agent-status health
 
 # Open dashboard
-claude-status dashboard
+agent-status dashboard
 
 # View logs
-claude-status logs
+agent-status logs
 ```
 
 ## 13. Additional Resources

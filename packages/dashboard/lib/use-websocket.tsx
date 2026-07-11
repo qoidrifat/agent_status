@@ -119,6 +119,16 @@ function useWebSocketInternal() {
               provider: r.provider as string,
               model: r.model as string,
             })),
+            history: latencyData.history
+              ? {
+                  timestamps: latencyData.history.timestamps,
+                  avg: latencyData.history.avg,
+                  p50: latencyData.history.p50,
+                  p95: latencyData.history.p95,
+                  p99: latencyData.history.p99,
+                  requestCount: latencyData.history.requestCount,
+                }
+              : undefined,
           });
           setErrors({
             totalErrors: errorsData.totalErrors,
@@ -133,6 +143,13 @@ function useWebSocketInternal() {
               timestamp: new Date(e.timestamp as string),
               severity: e.severity as "low" | "medium" | "high" | "critical",
             })),
+            history: errorsData.history
+              ? {
+                  timestamps: errorsData.history.timestamps,
+                  errorCount: errorsData.history.errorCount,
+                  errorRate: errorsData.history.errorRate,
+                }
+              : undefined,
           });
           setLastUpdated(new Date());
         })
@@ -265,6 +282,7 @@ function useWebSocketInternal() {
           case "latency":
             if (msg.data) {
               const l = msg.data as Record<string, unknown>;
+              const lh = l.history as Record<string, unknown> | undefined;
               setLatency({
                 avgLatency: (l.avgLatency as number) || 0,
                 p50: (l.p50 as number) || 0,
@@ -278,6 +296,16 @@ function useWebSocketInternal() {
                     model: r.model as string,
                   })
                 ),
+                history: lh
+                  ? {
+                      timestamps: (lh.timestamps as string[]) || [],
+                      avg: (lh.avg as number[]) || [],
+                      p50: (lh.p50 as number[]) || [],
+                      p95: (lh.p95 as number[]) || [],
+                      p99: (lh.p99 as number[]) || [],
+                      requestCount: (lh.requestCount as number[]) || [],
+                    }
+                  : undefined,
               });
               setLastUpdated(new Date());
             }
@@ -285,6 +313,7 @@ function useWebSocketInternal() {
           case "errors":
             if (msg.data) {
               const e = msg.data as Record<string, unknown>;
+              const eh = e.history as Record<string, unknown> | undefined;
               setErrors({
                 totalErrors: (e.totalErrors as number) || 0,
                 errorRate: (e.errorRate as number) || 0,
@@ -302,6 +331,13 @@ function useWebSocketInternal() {
                     severity: r.severity as "low" | "medium" | "high" | "critical",
                   })
                 ),
+                history: eh
+                  ? {
+                      timestamps: (eh.timestamps as string[]) || [],
+                      errorCount: (eh.errorCount as number[]) || [],
+                      errorRate: (eh.errorRate as number[]) || [],
+                    }
+                  : undefined,
               });
               setLastUpdated(new Date());
             }

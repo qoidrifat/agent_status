@@ -1,6 +1,6 @@
-# Contributing to Claude-Status
+# Contributing to Agent-Status
 
-Thank you for your interest in contributing to Claude-Status! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to Agent-Status! This document provides guidelines and instructions for contributing.
 
 ## Code of Conduct
 
@@ -26,7 +26,7 @@ By participating in this project, you agree to abide by our Code of Conduct:
 1. **Fork and Clone**
 ```bash
 git clone https://github.com/qoidrifat/agent-status.git
-cd claude-status
+cd agent-status
 ```
 
 2. **Install Dependencies**
@@ -135,7 +135,7 @@ git push origin feature/your-feature-name
 ## Project Structure
 
 ```
-claude-status/
+agent-status/
 ├── packages/
 │   ├── core/          # Domain logic
 │   ├── monitor/       # Monitoring engine
@@ -307,7 +307,7 @@ export class ProviderMonitor {
 
 - **Questions**: Open a [Discussion](https://github.com/qoidrifat/agent-status/discussions)
 - **Bugs**: Open an [Issue](https://github.com/qoidrifat/agent-status/issues)
-- **Security**: Email security@claude-status.dev
+- **Security**: Email security@agent-status.dev
 
 ## Recognition
 
@@ -322,4 +322,4 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ---
 
-Thank you for contributing to Claude-Status! 🎉
+Thank you for contributing to Agent-Status! 🎉

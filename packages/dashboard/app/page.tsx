@@ -1,9 +1,45 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+} from "recharts";
 import { useDashboardStore } from "@/lib/store";
-import { getHealthScore, getProviders, getModels, getStorageMetrics, getTokenMetrics, getErrorMetrics } from "@/lib/api";
+import { getHealthScore, getProviders, getModels, getStorageMetrics, getTokenMetrics, getLatencyMetrics, getErrorMetrics } from "@/lib/api";
 import { TopBar } from "@/components/layout/top-bar";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function ChartTooltip({ active, payload }: { active?: boolean; payload?: any[] }) {
+  if (!active || !payload?.length) return null;
+  const data = payload[0]?.payload;
+  if (!data) return null;
+  return (
+    <div className="bg-slate-dark/95 backdrop-blur-md border border-[rgba(255,255,255,0.1)] rounded-lg px-3 py-2 shadow-lg">
+      <div className="text-[10px] text-text-muted mb-1">{data.timeLabel}</div>
+      <div className="space-y-1">
+        <div className="flex items-center gap-2 text-[11px]">
+          <span className="w-2 h-2 rounded-sm bg-[#5EEAD4]" />
+          <span className="text-text-muted">Requests:</span>
+          <span className="text-text-primary font-semibold">{data.requests}</span>
+        </div>
+        {data.errors > 0 && (
+          <div className="flex items-center gap-2 text-[11px]">
+            <span className="w-2 h-2 rounded-sm bg-[#f87171]" />
+            <span className="text-text-muted">Errors:</span>
+            <span className="text-[#f87171] font-semibold">{data.errors}</span>
+          </div>
+        )}
+        {data.successful > 0 && data.errors > 0 && (
+          <div className="flex items-center gap-2 text-[11px]">
+            <span className="w-2 h-2 rounded-sm bg-[#a78bfa]" />
+            <span className="text-text-muted">Success:</span>
+            <span className="text-text-primary font-semibold">{data.successful}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const {
@@ -12,12 +48,14 @@ export default function DashboardPage() {
     storage,
     tokens,
     errors,
+    latency,
     healthScore,
     selectedTimeRange,
     setProviders,
     setModels,
     setStorage,
     setTokens,
+    setLatency,
     setErrors,
     setHealthScore,
     setLoading,
@@ -33,13 +71,14 @@ export default function DashboardPage() {
     setIsRefreshing(true);
     setLoading(true);
     try {
-      const [healthData, providersData, modelsData, storageData, tokensData, errorsData] =
+      const [healthData, providersData, modelsData, storageData, tokensData, latencyData, errorsData] =
         await Promise.all([
           getHealthScore(),
           getProviders(selectedTimeRange),
           getModels(selectedTimeRange),
           getStorageMetrics(selectedTimeRange),
           getTokenMetrics(selectedTimeRange),
+          getLatencyMetrics(selectedTimeRange),
           getErrorMetrics(selectedTimeRange),
         ]);
 
@@ -66,10 +105,39 @@ export default function DashboardPage() {
         avgCostPerRequest: tokensData.avgCostPerRequest,
         topModels: tokensData.topModels.map((m) => ({ name: m.model, tokens: m.tokens, cost: m.cost, percentage: m.percentage })),
       });
+      setLatency({
+        avgLatency: latencyData.avgLatency,
+        p50: latencyData.p50,
+        p95: latencyData.p95,
+        p99: latencyData.p99,
+        slowestRequests: latencyData.slowestRequests.map((r: Record<string, unknown>) => ({
+          timestamp: new Date(r.timestamp as string),
+          duration: r.duration as number,
+          provider: r.provider as string,
+          model: r.model as string,
+        })),
+        history: latencyData.history
+          ? {
+              timestamps: latencyData.history.timestamps,
+              avg: latencyData.history.avg,
+              p50: latencyData.history.p50,
+              p95: latencyData.history.p95,
+              p99: latencyData.history.p99,
+              requestCount: latencyData.history.requestCount,
+            }
+          : undefined,
+      });
       setErrors({
         totalErrors: errorsData.totalErrors, errorRate: errorsData.errorRate,
         topErrors: errorsData.topErrors.map((e) => ({ message: e.message, count: e.count, lastOccurred: new Date(e.lastOccurred) })),
         recentErrors: errorsData.recentErrors.map((e) => ({ message: e.message, timestamp: new Date(e.timestamp), severity: "medium" as const })),
+        history: errorsData.history
+          ? {
+              timestamps: errorsData.history.timestamps,
+              errorCount: errorsData.history.errorCount,
+              errorRate: errorsData.history.errorRate,
+            }
+          : undefined,
       });
       setLastUpdated(new Date());
     } catch (error) {
@@ -105,15 +173,50 @@ export default function DashboardPage() {
   const hasModels = models.length > 0;
   // Top 10 models by request count (list scrolls within the card).
   const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 10);
+
+  // Recharts data preparation
+  const chartData = useMemo(() => {
+    const timestamps = latency?.history?.timestamps ?? [];
+    const reqCounts = latency?.history?.requestCount ?? [];
+    const errCounts = errors?.history?.errorCount ?? [];
+    return timestamps.map((ts, i) => {
+      const reqs = reqCounts[i] ?? 0;
+      const errs = errCounts[i] ?? 0;
+      return {
+        time: ts,
+        timeLabel: new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        requests: reqs,
+        errors: errs,
+        successful: Math.max(0, reqs - errs),
+      };
+    });
+  }, [latency?.history?.timestamps, latency?.history?.requestCount, errors?.history?.errorCount]);
+
+  const maxChartVal = useMemo(() => {
+    return Math.max(1, ...chartData.map((d) => d.requests));
+  }, [chartData]);
+
+  // Chart summary stats
+  const chartSummary = useMemo(() => {
+    const totalReqs = chartData.reduce((s, d) => s + d.requests, 0);
+    const totalErrs = chartData.reduce((s, d) => s + d.errors, 0);
+    return {
+      totalRequests: totalReqs,
+      totalErrors: totalErrs,
+      errorRate: totalReqs > 0 ? ((totalErrs / totalReqs) * 100) : 0,
+      peakRequests: Math.max(1, ...chartData.map((d) => d.requests)),
+    };
+  }, [chartData]);
+
   return (
     <div className="h-full flex flex-col">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
-      <div className="flex-1 overflow-hidden p-5 space-y-3">
+      <div className="flex-1 overflow-y-auto p-5 space-y-3">
         {/* ===== KPI ROW ===== */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 animate-fade-in">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {/* Health Score */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '0ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(52,211,153,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#34d399]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -130,7 +233,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Total Requests */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '80ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(96,165,250,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#60a5fa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
@@ -145,7 +248,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Avg Latency */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '160ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(167,139,250,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#a78bfa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -159,7 +262,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Total Tokens */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '240ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(0,230,200,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#5EEAD4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
@@ -173,7 +276,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Total Cost */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '320ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(251,191,36,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
@@ -185,7 +288,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Active Alerts */}
-          <div className="glass rounded-xl p-3.5">
+          <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '400ms' }}>
             <div className="flex items-center gap-2 mb-3">
               <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(248,113,113,0.12)" }}>
                 <svg className="w-3.5 h-3.5 text-[#f87171]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
@@ -202,7 +305,7 @@ export default function DashboardPage() {
         {/* ===== GRID-2: Provider Status + Model Performance ===== */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.3fr] gap-3">
           {/* Provider Status */}
-          <div className="glass rounded-xl flex flex-col">
+          <div className="glass rounded-xl flex flex-col animate-fade-in" style={{ animationDelay: '600ms' }}>
             <div className="card-header flex items-center justify-between px-5 pt-4 pb-0 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(0,230,200,0.12)", color: "var(--accent)" }}>
@@ -261,7 +364,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Model Performance */}
-          <div className="glass rounded-xl flex flex-col">
+          <div className="glass rounded-xl flex flex-col animate-fade-in" style={{ animationDelay: '670ms' }}>
             <div className="card-header flex items-center justify-between px-5 pt-4 pb-0 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(167,139,250,0.12)" }}>
@@ -313,7 +416,7 @@ export default function DashboardPage() {
             <div className="px-5 pt-3 pb-4 flex-1 flex flex-col">
               <div className="text-[10.5px] font-semibold text-text-secondary mb-2 shrink-0">Top Models</div>
               {hasModels ? (
-                <div className="space-y-1.5 flex-1 min-h-0 max-h-[200px] overflow-y-auto pr-1">
+                <div className="space-y-1.5 flex-1 min-h-0 max-h-[54px] overflow-y-auto pr-1">
                   {topModels.map((m) => (
                     <div key={m.id} className="flex items-center gap-2 py-1 border-b border-[rgba(255,255,255,0.06)] last:border-0">
                       <span className="w-1 h-1 rounded-full bg-[#a78bfa] shrink-0" />
@@ -339,7 +442,7 @@ export default function DashboardPage() {
         {/* ===== GRID-3: Request Activity + Latency Distribution + System Resources ===== */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
           {/* Request Activity */}
-          <div className="glass rounded-xl flex flex-col">
+          <div className="glass rounded-xl flex flex-col animate-fade-in" style={{ animationDelay: '800ms' }}>
             <div className="card-header flex items-center justify-between px-5 pt-4 pb-0 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(96,165,250,0.12)" }}>
@@ -350,30 +453,120 @@ export default function DashboardPage() {
               <span className="text-[11px] text-text-muted">Last 24 hours</span>
             </div>
             <div className="flex-1 px-5 pt-3 pb-4 flex flex-col">
+              {/* Summary stats */}
+              <div className="flex items-center gap-4 mb-2.5 shrink-0">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-[rgba(255,255,255,0.06)]">
+                    <svg className="w-3 h-3 text-[#5EEAD4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    <span className="text-[11px] text-text-muted">Total</span>
+                    <span className="text-xs font-semibold text-text-primary">{chartSummary.totalRequests}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-[rgba(255,255,255,0.06)]">
+                    <svg className="w-3 h-3 text-[#f87171]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span className="text-[11px] text-text-muted">Errors</span>
+                    <span className="text-xs font-semibold text-[#f87171]">{chartSummary.totalErrors}</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-[rgba(255,255,255,0.06)]">
+                    <svg className="w-3 h-3 text-[#fbbf24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span className="text-[11px] text-text-muted">Error Rate</span>
+                    <span className={`text-xs font-semibold ${chartSummary.errorRate > 5 ? 'text-[#f87171]' : chartSummary.errorRate > 2 ? 'text-[#fbbf24]' : 'text-[#34d399]'}`}>{chartSummary.errorRate.toFixed(1)}%</span>
+                  </div>
+                  <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/[0.03] border border-[rgba(255,255,255,0.06)]">
+                    <svg className="w-3 h-3 text-[#a78bfa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span className="text-[11px] text-text-muted">Peak</span>
+                    <span className="text-xs font-semibold text-[#a78bfa]">{chartSummary.peakRequests}</span>
+                  </div>
+                </div>
+              </div>
+              {/* Legend */}
               <div className="flex gap-4 mb-3 text-[11.5px] text-text-secondary shrink-0">
                 <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 rounded bg-[#5EEAD4]" />Requests</span>
                 <span className="flex items-center gap-1.5"><span className="w-4 h-0.5 rounded bg-[#f87171]" />Errors</span>
               </div>
-              <div className="flex-1 relative min-h-0 border-l border-b border-[rgba(255,255,255,0.07)] ml-[28px]">
-                <div className="absolute left-[-28px] top-0 bottom-0 flex flex-col justify-between text-[10px] text-text-muted">
-                  <span>100</span><span>80</span><span>60</span><span>40</span><span>20</span><span>0</span>
-                </div>
+              <div className="flex-1 relative min-h-[120px] animate-fade-in" style={{ animationDuration: '0.5s' }}>
+                {/* SVG gradient defs for chart bars */}
+                <svg style={{ position: 'absolute', width: 0, height: 0 }}>
+                  <defs>
+                    <linearGradient id="tealBarGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="rgba(94,234,212,0.85)" />
+                      <stop offset="100%" stopColor="rgba(45,212,191,0.35)" />
+                    </linearGradient>
+                    <linearGradient id="redBarGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="rgba(248,113,113,0.7)" />
+                      <stop offset="100%" stopColor="rgba(239,68,68,0.3)" />
+                    </linearGradient>
+                  </defs>
+                </svg>
                 <div className="absolute inset-0">
-                  <div className="absolute left-0 right-0 top-0 border-t border-[rgba(255,255,255,0.03)]" />
-                  <div className="absolute left-0 right-0 top-[20%] border-t border-[rgba(255,255,255,0.03)]" />
-                  <div className="absolute left-0 right-0 top-[40%] border-t border-[rgba(255,255,255,0.03)]" />
-                  <div className="absolute left-0 right-0 top-[60%] border-t border-[rgba(255,255,255,0.03)]" />
-                  <div className="absolute left-0 right-0 top-[80%] border-t border-[rgba(255,255,255,0.03)]" />
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 0, right: 0, left: 0, bottom: 0 }}
+                    barCategoryGap="1"
+                  >
+                    <CartesianGrid
+                      strokeDasharray=""
+                      vertical={false}
+                      stroke="rgba(255,255,255,0.04)"
+                    />
+                    <XAxis
+                      dataKey="timeLabel"
+                      tick={{
+                        fontSize: 10,
+                        fill: 'rgba(148,163,184,0.6)',
+                        fontFamily: 'Inter, sans-serif',
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                      interval="preserveStartEnd"
+                      minTickGap={40}
+                      height={16}
+                    />
+                    <YAxis
+                      tick={{
+                        fontSize: 10,
+                        fill: 'rgba(148,163,184,0.6)',
+                        fontFamily: 'Inter, sans-serif',
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={32}
+                      tickFormatter={(v: number) => v >= 1000 ? `${(v / 1000).toFixed(1)}K` : String(v)}
+                      domain={[0, maxChartVal]}
+                    />
+                    <Tooltip
+                      content={<ChartTooltip />}
+                      cursor={{ fill: 'rgba(255,255,255,0.03)' }}
+                    />
+                    <Bar
+                      dataKey="errors"
+                      stackId="stack"
+                      fill="url(#redBarGradient)"
+                      radius={[0, 0, 2, 2]}
+                      animationDuration={800}
+                      animationBegin={50}
+                      isAnimationActive={true}
+                      maxBarSize={24}
+                    />
+                    <Bar
+                      dataKey="successful"
+                      stackId="stack"
+                      fill="url(#tealBarGradient)"
+                      radius={[2, 2, 0, 0]}
+                      animationDuration={900}
+                      animationBegin={150}
+                      isAnimationActive={true}
+                      maxBarSize={24}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
                 </div>
-              </div>
-              <div className="flex justify-between mt-2 ml-[28px] text-[10px] text-text-muted shrink-0">
-                <span>00:00</span><span>04:00</span><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span><span>24:00</span>
               </div>
             </div>
           </div>
 
           {/* Latency Distribution */}
-          <div className="glass rounded-xl flex flex-col">
+          <div className="glass rounded-xl flex flex-col animate-fade-in" style={{ animationDelay: '870ms' }}>
             <div className="card-header flex items-center justify-between px-5 pt-4 pb-0 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(167,139,250,0.12)" }}>
@@ -415,7 +608,7 @@ export default function DashboardPage() {
           </div>
 
           {/* System Resources */}
-          <div className="glass rounded-xl flex flex-col">
+          <div className="glass rounded-xl flex flex-col animate-fade-in" style={{ animationDelay: '940ms' }}>
             <div className="card-header flex items-center justify-between px-5 pt-4 pb-0 shrink-0">
               <div className="flex items-center gap-2.5">
                 <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "rgba(52,211,153,0.12)" }}>

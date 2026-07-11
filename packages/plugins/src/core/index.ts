@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/core
+ * @agent-status/plugins/core
  * Plugin core functionality
  */
 

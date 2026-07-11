@@ -1,4 +1,4 @@
-# Claude-Status: Production-Ready Observability Platform for Claude Code
+# Agent-Status: Production-Ready Observability Platform for Claude Code
 
 **Version:** 1.0.0  
 **Status:** Design Phase  
@@ -9,7 +9,7 @@
 
 ## Executive Summary
 
-**Claude-Status** is a local-first, production-ready observability and monitoring platform for Claude Code. It provides comprehensive runtime intelligence, diagnostics, telemetry, and health monitoring without any external dependencies or cloud services.
+**Agent-Status** is a local-first, production-ready observability and monitoring platform for Claude Code. It provides comprehensive runtime intelligence, diagnostics, telemetry, and health monitoring without any external dependencies or cloud services.
 
 ### Core Principles
 
@@ -47,7 +47,7 @@
 ┌─────────────────────────────────────────────────────────────────┐
 │                        Claude Code IDE                           │
 │  ┌──────────────────────────────────────────────────────────┐  │
-│  │              Claude-Status Plugin Hooks                   │  │
+│  │              Agent-Status Plugin Hooks                   │  │
 │  │  • SessionStart    • UserPromptSubmit  • PostToolUse     │  │
 │  │  • Stop            • SessionEnd        • ConfigChange    │  │
 │  └────────────────────┬─────────────────────────────────────┘  │
@@ -55,7 +55,7 @@
                          │ Hook Events
                          ↓
 ┌─────────────────────────────────────────────────────────────────┐
-│                   Claude-Status Core System                      │
+│                   Agent-Status Core System                      │
 │                                                                   │
 │  ┌─────────────────────────────────────────────────────────┐   │
 │  │                    Event Collector                       │   │
@@ -533,9 +533,9 @@ Commit Linting: commitlint
 
 #### NPM Package Structure
 ```
-claude-status/
+agent-status/
 ├── bin/
-│   ├── claude-status.js       # CLI entry point
+│   ├── agent-status.js       # CLI entry point
 │   └── worker.js              # Worker service
 ├── dist/
 │   ├── core/                  # Compiled core
@@ -558,13 +558,13 @@ claude-status/
 #### package.json
 ```json
 {
-  "name": "claude-status",
+  "name": "agent-status",
   "version": "1.0.0",
   "description": "Local observability and monitoring for Claude Code",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "claude-status": "bin/claude-status.js"
+    "agent-status": "bin/agent-status.js"
   },
   "scripts": {
     "build": "tsup",
@@ -601,20 +601,20 @@ claude-status/
 
 #### Method 1: NPM Global Install
 ```bash
-npm install -g claude-status
-claude-status install
+npm install -g agent-status
+agent-status install
 ```
 
 #### Method 2: NPX (No Install)
 ```bash
-npx claude-status install
+npx agent-status install
 ```
 
 #### Method 3: Claude Code Plugin Marketplace
 ```bash
 # In Claude Code
-/plugin marketplace add claude-status
-/plugin install claude-status
+/plugin marketplace add agent-status
+/plugin install agent-status
 ```
 
 ### 11.3 Update Strategy
@@ -638,13 +638,13 @@ class UpdateChecker {
   }
   
   async update(): Promise<void> {
-    console.log('🔄 Updating Claude-Status...');
+    console.log('🔄 Updating Agent-Status...');
     
     // Stop worker
     await this.stopWorker();
     
     // Run npm update
-    await exec('npm update -g claude-status');
+    await exec('npm update -g agent-status');
     
     // Restart worker
     await this.startWorker();
@@ -656,7 +656,7 @@ class UpdateChecker {
 
 #### CLI Update Command
 ```bash
-claude-status update
+agent-status update
 ```
 
 ### 11.4 Rollback Strategy
@@ -670,7 +670,7 @@ class RollbackManager {
     await this.stopWorker();
     
     // Install specific version
-    await exec(`npm install -g claude-status@${version}`);
+    await exec(`npm install -g agent-status@${version}`);
     
     // Restart worker
     await this.startWorker();
@@ -685,8 +685,8 @@ class RollbackManager {
 #### Windows
 ```powershell
 # PowerShell installation
-npm install -g claude-status
-claude-status install
+npm install -g agent-status
+agent-status install
 
 # Worker runs as background process
 # Hooks use PowerShell scripts
@@ -695,8 +695,8 @@ claude-status install
 #### macOS
 ```bash
 # Bash installation
-npm install -g claude-status
-claude-status install
+npm install -g agent-status
+agent-status install
 
 # Worker runs as LaunchAgent (optional)
 # Hooks use bash scripts
@@ -705,8 +705,8 @@ claude-status install
 #### Linux
 ```bash
 # Bash installation
-npm install -g claude-status
-claude-status install
+npm install -g agent-status
+agent-status install
 
 # Worker runs as systemd service (optional)
 # Hooks use bash scripts
@@ -732,7 +732,7 @@ claude-status install
     "plugins": true
   },
   "storage": {
-    "path": "~/.claude-status/data",
+    "path": "~/.agent-status/data",
     "retentionDays": 30,
     "maxDatabaseSize": 1073741824
   },
@@ -759,13 +759,13 @@ claude-status install
 #### User Configuration Override
 ```bash
 # Edit user config
-claude-status config edit
+agent-status config edit
 
 # View current config
-claude-status config show
+agent-status config show
 
 # Reset to defaults
-claude-status config reset
+agent-status config reset
 ```
 
 ---
@@ -955,52 +955,52 @@ User Notified (if alert)
 
 ### Installation Commands
 ```bash
-claude-status install              # Install plugin
-claude-status uninstall            # Uninstall plugin
-claude-status update               # Update to latest version
-claude-status version              # Show version
+agent-status install              # Install plugin
+agent-status uninstall            # Uninstall plugin
+agent-status update               # Update to latest version
+agent-status version              # Show version
 ```
 
 ### Monitoring Commands
 ```bash
-claude-status health               # Show health status
-claude-status providers            # List providers
-claude-status models               # List models
-claude-status storage              # Show storage usage
-claude-status tokens               # Show token usage
-claude-status errors               # Show recent errors
-claude-status plugins              # List plugins
+agent-status health               # Show health status
+agent-status providers            # List providers
+agent-status models               # List models
+agent-status storage              # Show storage usage
+agent-status tokens               # Show token usage
+agent-status errors               # Show recent errors
+agent-status plugins              # List plugins
 ```
 
 ### Service Commands
 ```bash
-claude-status start                # Start worker service
-claude-status stop                 # Stop worker service
-claude-status restart              # Restart worker service
-claude-status status               # Show service status
-claude-status logs                 # Show service logs
+agent-status start                # Start worker service
+agent-status stop                 # Stop worker service
+agent-status restart              # Restart worker service
+agent-status status               # Show service status
+agent-status logs                 # Show service logs
 ```
 
 ### Configuration Commands
 ```bash
-claude-status config show          # Show configuration
-claude-status config edit          # Edit configuration
-claude-status config reset         # Reset to defaults
-claude-status config validate      # Validate configuration
+agent-status config show          # Show configuration
+agent-status config edit          # Edit configuration
+agent-status config reset         # Reset to defaults
+agent-status config validate      # Validate configuration
 ```
 
 ### Dashboard Commands
 ```bash
-claude-status dashboard            # Open dashboard in browser
-claude-status dashboard --port 8080 # Open on custom port
+agent-status dashboard            # Open dashboard in browser
+agent-status dashboard --port 8080 # Open on custom port
 ```
 
 ### Diagnostic Commands
 ```bash
-claude-status diagnose             # Run diagnostics
-claude-status audit                # Audit configuration
-claude-status report               # Generate report
-claude-status export               # Export data
+agent-status diagnose             # Run diagnostics
+agent-status audit                # Audit configuration
+agent-status report               # Generate report
+agent-status export               # Export data
 ```
 
 ---
@@ -1085,10 +1085,10 @@ GET    /api/v1/metrics/summary
 
 ## Appendix D: MCP Tools Reference
 
-### claude_status_health
+### agent_status_health
 ```typescript
 {
-  name: 'claude_status_health',
+  name: 'agent_status_health',
   description: 'Get current Claude Code health status',
   inputSchema: {
     type: 'object',
@@ -1097,10 +1097,10 @@ GET    /api/v1/metrics/summary
 }
 ```
 
-### claude_status_providers
+### agent_status_providers
 ```typescript
 {
-  name: 'claude_status_providers',
+  name: 'agent_status_providers',
   description: 'Get provider status and metrics',
   inputSchema: {
     type: 'object',
@@ -1111,10 +1111,10 @@ GET    /api/v1/metrics/summary
 }
 ```
 
-### claude_status_errors
+### agent_status_errors
 ```typescript
 {
-  name: 'claude_status_errors',
+  name: 'agent_status_errors',
   description: 'Get recent errors and analysis',
   inputSchema: {
     type: 'object',
@@ -1126,10 +1126,10 @@ GET    /api/v1/metrics/summary
 }
 ```
 
-### claude_status_storage
+### agent_status_storage
 ```typescript
 {
-  name: 'claude_status_storage',
+  name: 'agent_status_storage',
   description: 'Get storage usage and alerts',
   inputSchema: {
     type: 'object',
@@ -1138,10 +1138,10 @@ GET    /api/v1/metrics/summary
 }
 ```
 
-### claude_status_tokens
+### agent_status_tokens
 ```typescript
 {
-  name: 'claude_status_tokens',
+  name: 'agent_status_tokens',
   description: 'Get token usage analytics',
   inputSchema: {
     type: 'object',
@@ -1156,7 +1156,7 @@ GET    /api/v1/metrics/summary
 
 ## Conclusion
 
-This architecture document provides a comprehensive blueprint for building **Claude-Status**, a production-ready observability platform for Claude Code. The design emphasizes:
+This architecture document provides a comprehensive blueprint for building **Agent-Status**, a production-ready observability platform for Claude Code. The design emphasizes:
 
 1. **Local-First Architecture**: All data stays on localhost
 2. **Clean Architecture**: Maintainable and testable codebase

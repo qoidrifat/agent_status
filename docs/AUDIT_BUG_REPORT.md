@@ -1,4 +1,4 @@
-# Laporan Audit Bug & Error — claude-status
+# Laporan Audit Bug & Error — agent-status
 
 **Tanggal audit:** 2026-07-10
 **Tanggal perbaikan:** 2026-07-10
@@ -305,8 +305,8 @@ Total temuan: **~60 isu**.
   *Fix:* hitung transisi sebelum mutasi `plugin.config`.
 
 - **`packages/integrations/src/mcp/index.ts:445 vs 206 — Env var vs port tak konsisten.**
-  Iklankan `CLAUDE_STATUS_API_URL: http://localhost:5678` tapi `executeTool` hardcode `http://localhost:3001/api` dan abaikan env var.
-  *Fix:* baca `process.env.CLAUDE_STATUS_API_URL`, konsistenkan port.
+  Iklankan `AGENT_STATUS_API_URL: http://localhost:5678` tapi `executeTool` hardcode `http://localhost:3001/api` dan abaikan env var.
+  *Fix:* baca `process.env.AGENT_STATUS_API_URL`, konsistenkan port.
 
 - **`packages/integrations/src/mcp/index.ts:264–265 (dan semua `getX`) — `response.json()` tanpa cek `response.ok`/content-type; arg tak di-encode.**
   `args.provider`/`args.type` diinterpolasi mentah ke URL (:285, :307).
@@ -397,7 +397,7 @@ Semua temuan **Critical, High, dan Medium** sudah diperbaiki. Sebagian besar Low
 - `telemetry/collectors/provider-collector.ts` — komentar makna uptime diperjelas.
 - `telemetry/analytics/cost-analyzer.ts` — label "cost drivers" (bukan "models"), skip driver #1 (hindari duplikat rekomendasi).
 - `telemetry/aggregators/base-aggregator.ts` — tolak `windowSize`/interval `≤ 0` (cegah `setInterval(0)`).
-- `integrations/src/mcp/index.ts` — `executeTool` baca `CLAUDE_STATUS_API_URL`; cek `response.ok`; `encodeURIComponent` untuk arg URL; port advertised konsisten.
+- `integrations/src/mcp/index.ts` — `executeTool` baca `AGENT_STATUS_API_URL`; cek `response.ok`; `encodeURIComponent` untuk arg URL; port advertised konsisten.
 - `plugins/core/plugin-manager.ts` — `updatePluginConfig` hitung transisi sebelum mutasi config (onEnable/onDisable jalan).
 - `plugins/registry/plugin-registry.ts` — `refresh` skip entry tanpa `metadata.id`.
 
@@ -413,5 +413,5 @@ Semua temuan **Critical, High, dan Medium** sudah diperbaiki. Sebagian besar Low
 
 ### Catatan teknis
 - Ditambah file baru `packages/storage/src/errors.ts` (`StorageError` framework-agnostic) + diekspor via `index.ts`; API memetakan `code` → HTTP status.
-- `packages/storage` perlu **rebuild** (`npm run build --workspace=@claude-status/storage`) agar `dist` mengekspor `StorageError` untuk konsumen (api).
+- `packages/storage` perlu **rebuild** (`npm run build --workspace=@agent-status/storage`) agar `dist` mengekspor `StorageError` untuk konsumen (api).
 

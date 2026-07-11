@@ -82,7 +82,7 @@ export default function ErrorsPage() {
 
         {/* Summary Stats */}
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '0ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Total Errors
@@ -98,7 +98,7 @@ export default function ErrorsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '80ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Error Rate
@@ -116,7 +116,7 @@ export default function ErrorsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '160ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Critical Errors
@@ -132,7 +132,7 @@ export default function ErrorsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '240ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Resolution Rate

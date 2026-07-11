@@ -58,8 +58,8 @@ Thumbs.db
 # Turbo
 .turbo
 
-# Claude Status specific
-.claude-status/
+# Agent Status specific
+.agent-status/
 *.db
 *.db-journal
 *.log

@@ -1,5 +1,5 @@
 {
-  "name": "claude-status",
+  "name": "agent-status",
   "version": "1.0.0",
   "description": "Local observability and monitoring platform for Claude Code",
   "private": true,
@@ -32,7 +32,7 @@
     "health-monitoring",
     "local-first"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0",

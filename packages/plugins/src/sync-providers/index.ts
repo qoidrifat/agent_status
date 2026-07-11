@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/sync-providers
+ * @agent-status/plugins/sync-providers
  * Ready-to-use SyncProvider implementations.
  *
  * Import and register these with AutoSyncManager,

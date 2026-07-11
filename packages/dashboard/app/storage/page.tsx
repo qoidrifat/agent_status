@@ -93,7 +93,7 @@ export default function StoragePage() {
 
         {/* Storage Overview */}
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '0ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Total Storage
@@ -109,7 +109,7 @@ export default function StoragePage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '80ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Used Storage
@@ -125,7 +125,7 @@ export default function StoragePage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '160ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Utilization
@@ -143,7 +143,7 @@ export default function StoragePage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '240ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Growth Rate

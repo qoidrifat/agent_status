@@ -8,7 +8,7 @@
 
 ## 🎯 Design Objectives
 
-Transform Claude-Status from a technical dashboard into a premium, intelligent monitoring platform that users **want** to keep open during 8+ hour coding sessions.
+Transform Agent-Status from a technical dashboard into a premium, intelligent monitoring platform that users **want** to keep open during 8+ hour coding sessions.
 
 ### Core Principles
 

@@ -1,5 +1,5 @@
 {
-  "name": "@claude-status/collector",
+  "name": "@agent-status/collector",
   "version": "1.0.0",
   "description": "Claude Code data collector — pipes hook events into storage",
   "type": "module",
@@ -12,8 +12,8 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@claude-status/storage": "*",
-    "@claude-status/integrations": "*"
+    "@agent-status/storage": "*",
+    "@agent-status/integrations": "*"
   },
   "devDependencies": {
     "@types/node": "^20.11.0",

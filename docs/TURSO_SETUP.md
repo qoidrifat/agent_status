@@ -1,6 +1,6 @@
-# Panduan Setup Turso Database untuk Claude Status
+# Panduan Setup Turso Database untuk Agent Status
 
-> **Dokumen ini menjelaskan cara mengintegrasikan Turso Database ke dalam Claude Status secara lengkap dan mudah dipahami.**
+> **Dokumen ini menjelaskan cara mengintegrasikan Turso Database ke dalam Agent Status secara lengkap dan mudah dipahami.**
 
 ---
 
@@ -10,9 +10,9 @@
 
 Turso adalah platform database SQLite yang terdistribusi dan dapat diakses dari jarak jauh (remote). Turso dibangun di atas **libSQL**, yaitu fork open-source dari SQLite yang dikembangkan oleh Turso. Dengan Turso, Anda bisa menyimpan data SQLite Anda di cloud dan mengaksesnya dari mana saja.
 
-### Mengapa Claude Status Menggunakan Turso?
+### Mengapa Agent Status Menggunakan Turso?
 
-Claude Status bersifat **local-first**, artinya data utama disimpan secara lokal menggunakan SQLite bawaan Node.js (`node:sqlite`). Namun, Turso ditambahkan sebagai lapisan opsional yang memberikan beberapa keuntungan:
+Agent Status bersifat **local-first**, artinya data utama disimpan secara lokal menggunakan SQLite bawaan Node.js (`node:sqlite`). Namun, Turso ditambahkan sebagai lapisan opsional yang memberikan beberapa keuntungan:
 
 | Fitur | SQLite Lokal | SQLite Lokal + Turso |
 |-------|-------------|----------------------|
@@ -23,25 +23,25 @@ Claude Status bersifat **local-first**, artinya data utama disimpan secara lokal
 | **Ketahanan Data** | 👍 Baik | ✅ Lebih baik (cloud backup) |
 | **Privasi** | ✅ Data lokal 100% | ✅ Data tetap aman |
 
-> **PENTING:** Turso bersifat **opsional**. Claude Status tetap berjalan sempurna tanpa Turso. Jika Anda tidak mengkonfigurasi Turso, semua data tetap tersimpan aman di komputer lokal Anda.
+> **PENTING:** Turso bersifat **opsional**. Agent Status tetap berjalan sempurna tanpa Turso. Jika Anda tidak mengkonfigurasi Turso, semua data tetap tersimpan aman di komputer lokal Anda.
 
 ### Keuntungan Menggunakan Turso
 
 1. **Sinkronisasi Multi-Perangkat** — Akses data monitoring dari laptop, server, atau perangkat lain
 2. **Backup Otomatis** — Data Anda tetap aman meskipun hard drive rusak
 3. **Replikasi Global** — Database direplikasi ke beberapa region untuk ketersediaan tinggi
-4. **Monitoring Jarak Jauh** — Dashboard Claude Status bisa diakses dari mana saja
+4. **Monitoring Jarak Jauh** — Dashboard Agent Status bisa diakses dari mana saja
 5. **Skalabilitas** — Turso mendukung hingga jutaan baris data tanpa penurunan performa
 
 ---
 
 ## 2. Arsitektur Sistem
 
-Berikut adalah diagram arsitektur Claude Status setelah integrasi Turso:
+Berikut adalah diagram arsitektur Agent Status setelah integrasi Turso:
 
 ```
 ┌─────────────────────────────────────────────────┐
-│           Claude Status Dashboard               │
+│           Agent Status Dashboard               │
 │           (Next.js - Port 5678)                 │
 │                                                   │
 │  ┌───────────────────────────────────────────┐   │
@@ -76,8 +76,8 @@ Berikut adalah diagram arsitektur Claude Status setelah integrasi Turso:
                │                  │
                ▼                  ▼
     ┌──────────────────┐  ┌──────────────────┐
-    │  ~/.claude-status│  │   Turso Cloud    │
-    │  /claude-status  │  │   (libSQL Server)│
+    │  ~/.agent-status│  │   Turso Cloud    │
+    │  /agent-status  │  │   (libSQL Server)│
     │  .db (file lokal)│  │                  │
     └──────────────────┘  └──────────────────┘
 ```
@@ -284,19 +284,19 @@ Setelah login berhasil, langkah selanjutnya adalah membuat database Turso.
 ### Perintah Membuat Database
 
 ```bash
-turso db create claude-status
+turso db create agent-status
 ```
 
 ### Output yang Diharapkan
 
 ```
-$ turso db create claude-status
-Created database claude-status at https://claude-status-username.turso.io
+$ turso db create agent-status
+Created database agent-status at https://agent-status-username.turso.io
 
-Database claude-status created successfully
+Database agent-status created successfully
 
-Name:           claude-status
-URL:            libsql://claude-status-username.turso.io
+Name:           agent-status
+URL:            libsql://agent-status-username.turso.io
 Location:       us-east-1
 Instance:       us-east-1
 ```
@@ -322,7 +322,7 @@ turso db list
 $ turso db list
 Name              URL                                              Location    Status
 ──────            ─────                                             ────────    ──────
-claude-status     libsql://claude-status-username.turso.io         us-east-1   available
+agent-status     libsql://agent-status-username.turso.io         us-east-1   available
 ```
 
 ---
@@ -334,13 +334,13 @@ Token digunakan untuk autentikasi saat aplikasi Anda terhubung ke database Turso
 ### Perintah Membuat Token
 
 ```bash
-turso db tokens create claude-status
+turso db tokens create agent-status
 ```
 
 ### Output yang Diharapkan
 
 ```
-$ turso db tokens create claude-status
+$ turso db tokens create agent-status
 Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0dXJzbyIsInN1YiI6ImNsYXVkZS1zdGF0dXMiLCJpYXQiOjE3MTc3MjU4ODF9.example_token_value_here
 ```
 
@@ -357,10 +357,10 @@ Token digunakan untuk:
 
 ```bash
 # Token berlaku 30 hari
-turso db tokens create claude-status --expiration 30d
+turso db tokens create agent-status --expiration 30d
 
 # Token berlaku 1 tahun
-turso db tokens create claude-status --expiration 365d
+turso db tokens create agent-status --expiration 365d
 ```
 
 ---
@@ -372,18 +372,18 @@ Setelah database dan token berhasil dibuat, langkah selanjutnya adalah mengkonfi
 ### Mendapatkan URL Database
 
 ```bash
-turso db show claude-status --url
+turso db show agent-status --url
 ```
 
 **Output:**
 
 ```
-libsql://claude-status-username.turso.io
+libsql://agent-status-username.turso.io
 ```
 
 ### Membuat File .env
 
-Buat file `.env` di direktori utama proyek (`D:\Workspace\claude-status`):
+Buat file `.env` di direktori utama proyek (`D:\Workspace\agent-status`):
 
 ```bash
 # Dari terminal (Windows - CMD)
@@ -402,14 +402,14 @@ Buka file `.env` dengan text editor, lalu isi konfigurasi Turso:
 
 ```env
 # --- Turso (opsional - database remote) ---
-# URL Database: Dapatkan dari perintah: turso db show claude-status --url
-TURSO_DATABASE_URL=libsql://claude-status-username.turso.io
+# URL Database: Dapatkan dari perintah: turso db show agent-status --url
+TURSO_DATABASE_URL=libsql://agent-status-username.turso.io
 
-# Auth Token: Dapatkan dari perintah: turso db tokens create claude-status
+# Auth Token: Dapatkan dari perintah: turso db tokens create agent-status
 TURSO_AUTH_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 
 # --- Konfigurasi Lokal (opsional) ---
-# CLAUDE_STATUS_DB=C:\Users\Anda\.claude-status\claude-status.db
+# AGENT_STATUS_DB=C:\Users\Anda\.agent-status\agent-status.db
 
 # --- API Server ---
 # PORT=3001
@@ -424,11 +424,11 @@ TURSO_AUTH_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 |----------|--------|-----------|
 | `TURSO_DATABASE_URL` | ✅ Ya | URL koneksi ke database Turso (format: `libsql://...`) |
 | `TURSO_AUTH_TOKEN` | ✅ Ya | Token autentikasi untuk akses database |
-| `CLAUDE_STATUS_DB` | ❌ Opsional | Lokasi file database SQLite lokal (default: `~/.claude-status/claude-status.db`) |
+| `AGENT_STATUS_DB` | ❌ Opsional | Lokasi file database SQLite lokal (default: `~/.agent-status/agent-status.db`) |
 | `PORT` | ❌ Opsional | Port untuk API server (default: 3001) |
 | `NEXT_PUBLIC_API_URL` | ❌ Opsional | URL API untuk dashboard (default: `http://localhost:3001/api`) |
 
-> 💡 **Tips:** Jika Anda tidak ingin menggunakan Turso, cukup biarkan `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` kosong. Claude Status akan berjalan normal menggunakan SQLite lokal.
+> 💡 **Tips:** Jika Anda tidak ingin menggunakan Turso, cukup biarkan `TURSO_DATABASE_URL` dan `TURSO_AUTH_TOKEN` kosong. Agent Status akan berjalan normal menggunakan SQLite lokal.
 
 ---
 
@@ -437,7 +437,7 @@ TURSO_AUTH_TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 Setelah integrasi Turso, berikut adalah struktur folder yang relevan:
 
 ```
-claude-status/
+agent-status/
 │
 ├── packages/
 │   ├── storage/                    # Package storage (database layer)
@@ -683,7 +683,7 @@ curl http://localhost:3001/api/database/status
   "query": "ok",
   "local": {
     "connected": true,
-    "path": "C:\\Users\\...\\.claude-status\\claude-status.db",
+    "path": "C:\\Users\\...\\.agent-status\\agent-status.db",
     "sizeBytes": 123456,
     "latencyMs": 0
   },
@@ -763,13 +763,13 @@ Gunakan checklist berikut untuk memverifikasi bahwa integrasi Turso berhasil:
 turso db list
 ```
 
-- [ ] Database `claude-status` muncul dalam daftar
+- [ ] Database `agent-status` muncul dalam daftar
 - [ ] Status menunjukkan `available`
 
 #### 2. Token Berhasil Dibuat
 
 ```bash
-turso db tokens list claude-status
+turso db tokens list agent-status
 ```
 
 - [ ] Token muncul dalam daftar (atau Anda memiliki token dari langkah sebelumnya)
@@ -863,7 +863,7 @@ curl http://localhost:3001/api/database/status
 
 1. **Buat token baru:**
    ```bash
-   turso db tokens create claude-status
+   turso db tokens create agent-status
    ```
    Copy token baru ke file `.env`
 
@@ -887,7 +887,7 @@ curl http://localhost:3001/api/database/status
 
 1. **Verifikasi URL database:**
    ```bash
-   turso db show claude-status --url
+   turso db show agent-status --url
    ```
    Bandingkan dengan yang ada di file `.env`
 
@@ -903,9 +903,9 @@ curl http://localhost:3001/api/database/status
 4. **Restart database (jika perlu):**
    ```bash
    # Hapus dan buat ulang database
-   turso db destroy claude-status
-   turso db create claude-status
-   turso db tokens create claude-status
+   turso db destroy agent-status
+   turso db create agent-status
+   turso db tokens create agent-status
    ```
    > ⚠️ **Peringatan:** Operasi ini akan menghapus semua data di Turso!
 
@@ -930,10 +930,10 @@ curl http://localhost:3001/api/database/status
 2. **Cek format:**
    ```env
    # ✓ Benar (tanpa spasi di sekitar =)
-   TURSO_DATABASE_URL=libsql://claude-status-username.turso.io
+   TURSO_DATABASE_URL=libsql://agent-status-username.turso.io
    
    # ✗ Salah (spasi menyebabkan error)
-   TURSO_DATABASE_URL = libsql://claude-status-username.turso.io
+   TURSO_DATABASE_URL = libsql://agent-status-username.turso.io
    ```
 
 3. **Restart API server:**
@@ -1005,7 +1005,7 @@ curl http://localhost:3001/api/database/status
 4. **Workspace link (monorepo):**
    Jalankan dari root proyek:
    ```bash
-   cd D:\Workspace\claude-status
+   cd D:\Workspace\agent-status
    npm install
    ```
 
@@ -1013,7 +1013,7 @@ curl http://localhost:3001/api/database/status
 
 ## 16. Ringkasan
 
-Selamat! Anda telah berhasil mengintegrasikan Turso Database ke dalam Claude Status.
+Selamat! Anda telah berhasil mengintegrasikan Turso Database ke dalam Agent Status.
 
 ### Yang Telah Anda Capai
 
@@ -1022,7 +1022,7 @@ Selamat! Anda telah berhasil mengintegrasikan Turso Database ke dalam Claude Sta
 | ✅ Membuat akun Turso | ✅ | Akun siap digunakan |
 | ✅ Install Turso CLI | ✅ | CLI terinstall dan berfungsi |
 | ✅ Login ke Turso | ✅ | Terautentikasi dengan akun |
-| ✅ Membuat database | ✅ | Database `claude-status` siap |
+| ✅ Membuat database | ✅ | Database `agent-status` siap |
 | ✅ Membuat token | ✅ | Token autentikasi tersimpan aman |
 | ✅ Konfigurasi .env | ✅ | Environment variables terisi |
 | ✅ Build sukses | ✅ | Kode terkompilasi tanpa error |
@@ -1031,7 +1031,7 @@ Selamat! Anda telah berhasil mengintegrasikan Turso Database ke dalam Claude Sta
 ### Arsitektur Akhir
 
 ```
-Claude Status Anda sekarang memiliki:
+Agent Status Anda sekarang memiliki:
 ├── 🖥️ Local SQLite Database (selalu aktif)
 └── ☁️ Turso Remote Database (opsional, untuk akses jarak jauh)
 
@@ -1060,8 +1060,8 @@ Setelah setup selesai, Anda bisa:
 
 ---
 
-> **Dokumen ini dibuat untuk membantu pemula mengintegrasikan Turso Database ke dalam Claude Status.**
+> **Dokumen ini dibuat untuk membantu pemula mengintegrasikan Turso Database ke dalam Agent Status.**
 >
-> Jika ada pertanyaan atau masalah, silakan buka issue di repositori GitHub Claude Status.
+> Jika ada pertanyaan atau masalah, silakan buka issue di repositori GitHub Agent Status.
 >
 > *Selamat coding! 🚀*

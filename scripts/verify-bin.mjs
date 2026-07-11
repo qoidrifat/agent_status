@@ -26,7 +26,7 @@ const before = read(BIN);
 
 // Rebuild only the CLI workspace (fast; produces the single bundled file).
 try {
-  execSync('npm run build --workspace @claude-status/cli', {
+  execSync('npm run build --workspace @agent-status/cli', {
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 } catch {

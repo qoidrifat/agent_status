@@ -1,4 +1,4 @@
-# Claude-Status Implementation Guide
+# Agent-Status Implementation Guide
 
 **Project Status:** Design Complete - Ready for Implementation  
 **Date:** June 23, 2026  
@@ -8,7 +8,7 @@
 
 ## 📋 Project Overview
 
-Claude-Status is a production-ready, local-first observability and monitoring platform for Claude Code. This guide provides a roadmap for implementing the complete system based on the comprehensive architecture design.
+Agent-Status is a production-ready, local-first observability and monitoring platform for Claude Code. This guide provides a roadmap for implementing the complete system based on the comprehensive architecture design.
 
 ---
 
@@ -33,7 +33,7 @@ Claude-Status is a production-ready, local-first observability and monitoring pl
 ### 2. Project Structure
 
 ```
-claude-status/
+agent-status/
 ├── packages/
 │   ├── core/              ✅ Created with package.json
 │   ├── monitor/           ✅ Created with package.json
@@ -635,7 +635,7 @@ packages/dashboard/tests/
 
 ---
 
-**Ready to build Claude-Status!** 🚀
+**Ready to build Agent-Status!** 🚀
 
 Start with Phase 1, Week 1, and follow the implementation roadmap. The architecture is complete, the structure is in place, and the path forward is clear.
 

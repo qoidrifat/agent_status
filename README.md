@@ -79,7 +79,7 @@ to the agent's MCP config, pointing at the bundled bin:
     "agent-status": {
       "command": "node",
       "args": ["/path/to/agent-status/packages/cli/dist/cli.js", "mcp"],
-      "env": { "CLAUDE_STATUS_API_URL": "http://localhost:3001" }
+      "env": { "AGENT_STATUS_API_URL": "http://localhost:3001" }
     }
   }
 }
@@ -99,7 +99,7 @@ node packages/cli/dist/cli.js install        # hooks + MCP config
 
 ```bash
 # Open dashboard in browser
-claude-status dashboard
+agent-status dashboard
 
 # Or navigate to
 http://localhost:5678
@@ -124,36 +124,36 @@ The dashboard provides comprehensive visibility into your AI coding agent operat
 
 ### Monitoring Commands
 ```bash
-claude-status health          # Show health status
-claude-status providers       # List providers
-claude-status models          # List models
-claude-status storage         # Show storage usage
-claude-status tokens          # Show token usage
-claude-status errors          # Show recent errors
-claude-status plugins         # List plugins
+agent-status health          # Show health status
+agent-status providers       # List providers
+agent-status models          # List models
+agent-status storage         # Show storage usage
+agent-status tokens          # Show token usage
+agent-status errors          # Show recent errors
+agent-status plugins         # List plugins
 ```
 
 ### Service Commands
 ```bash
-claude-status start           # Start worker service
-claude-status stop            # Stop worker service
-claude-status restart         # Restart worker service
-claude-status status          # Show service status
-claude-status logs            # Show service logs
+agent-status start           # Start worker service
+agent-status stop            # Stop worker service
+agent-status restart         # Restart worker service
+agent-status status          # Show service status
+agent-status logs            # Show service logs
 ```
 
 ### Configuration Commands
 ```bash
-claude-status config show     # Show configuration
-claude-status config edit     # Edit configuration
-claude-status config reset    # Reset to defaults
+agent-status config show     # Show configuration
+agent-status config edit     # Edit configuration
+agent-status config reset    # Reset to defaults
 ```
 
 ### Diagnostic Commands
 ```bash
-claude-status diagnose        # Run diagnostics
-claude-status audit           # Audit configuration
-claude-status report          # Generate report
+agent-status diagnose        # Run diagnostics
+agent-status audit           # Audit configuration
+agent-status report          # Generate report
 ```
 
 ## 🏗️ Architecture
@@ -213,7 +213,7 @@ Agents-Status calculates an overall health score (0-100) based on:
 
 ## 🔧 Configuration
 
-Configuration file: `~/.claude-status/config/user.json`
+Configuration file: `~/.agent-status/config/user.json`
 
 ```json
 {
@@ -262,7 +262,7 @@ Configuration file: `~/.claude-status/config/user.json`
 ```bash
 # Clone repository
 git clone https://github.com/qoidrifat/agent-status.git
-cd claude-status
+cd agent-status
 
 # Install dependencies
 npm install
@@ -280,7 +280,7 @@ npm run dev
 ### Project Structure
 
 ```
-claude-status/
+agent-status/
 ├── packages/          # Monorepo packages
 ├── scripts/           # Build and utility scripts
 ├── docs/              # Documentation (architecture, setup, guides)

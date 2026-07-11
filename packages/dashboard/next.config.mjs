@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  transpilePackages: ['@claude-status/core', '@claude-status/api'],
+  transpilePackages: ['@agent-status/core', '@agent-status/api'],
 };
 
 export default nextConfig;

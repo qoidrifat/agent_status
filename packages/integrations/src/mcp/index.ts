@@ -1,5 +1,5 @@
 /**
- * @claude-status/integrations/mcp
+ * @agent-status/integrations/mcp
  * Model Context Protocol (MCP) server integration
  */
 
@@ -39,7 +39,7 @@ export interface MCPServerConfig {
 }
 
 /**
- * Claude-Status MCP Server
+ * Agent-Status MCP Server
  * Provides MCP tools for Claude Code integration
  */
 export class ClaudeStatusMCPServer {
@@ -48,7 +48,7 @@ export class ClaudeStatusMCPServer {
 
   constructor() {
     this.config = {
-      name: 'claude-status',
+      name: 'agent-status',
       version: '1.0.0',
       tools: this.getTools(),
     };
@@ -64,7 +64,7 @@ export class ClaudeStatusMCPServer {
 
     this.isInitialized = true;
     // stderr — stdout is reserved for the MCP JSON-RPC stream.
-    console.error('✓ Claude-Status MCP Server initialized');
+    console.error('✓ Agent-Status MCP Server initialized');
   }
 
   /**
@@ -73,7 +73,7 @@ export class ClaudeStatusMCPServer {
   private getTools(): MCPTool[] {
     return [
       {
-        name: 'claude_status_health',
+        name: 'agent_status_health',
         description: 'Get current Claude Code health status and metrics',
         inputSchema: {
           type: 'object',
@@ -81,7 +81,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_providers',
+        name: 'agent_status_providers',
         description: 'Get AI provider status and metrics',
         inputSchema: {
           type: 'object',
@@ -94,7 +94,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_models',
+        name: 'agent_status_models',
         description: 'Get AI model usage statistics and performance metrics',
         inputSchema: {
           type: 'object',
@@ -107,7 +107,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_storage',
+        name: 'agent_status_storage',
         description: 'Get storage usage metrics and alerts',
         inputSchema: {
           type: 'object',
@@ -115,7 +115,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_tokens',
+        name: 'agent_status_tokens',
         description: 'Get token usage analytics and cost estimates',
         inputSchema: {
           type: 'object',
@@ -129,7 +129,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_errors',
+        name: 'agent_status_errors',
         description: 'Get recent errors and error analysis',
         inputSchema: {
           type: 'object',
@@ -146,7 +146,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_plugins',
+        name: 'agent_status_plugins',
         description: 'Get installed plugins and their health status',
         inputSchema: {
           type: 'object',
@@ -154,7 +154,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_diagnose',
+        name: 'agent_status_diagnose',
         description: 'Run comprehensive system diagnostics',
         inputSchema: {
           type: 'object',
@@ -167,7 +167,7 @@ export class ClaudeStatusMCPServer {
         },
       },
       {
-        name: 'claude_status_sync_push',
+        name: 'agent_status_sync_push',
         description: 'Push arbitrary data to the dashboard in real-time via the auto-sync endpoint. Use this to update providers, models, tokens, latency, errors, storage, events, logs, or custom data.',
         inputSchema: {
           type: 'object',
@@ -204,35 +204,35 @@ export class ClaudeStatusMCPServer {
     }
 
     try {
-      const baseUrl = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
+      const baseUrl = process.env.AGENT_STATUS_API_URL || 'http://localhost:3001';
       const apiUrl = `${baseUrl}/api`;
 
       switch (toolName) {
-        case 'claude_status_health':
+        case 'agent_status_health':
           return await this.getHealth(apiUrl);
 
-        case 'claude_status_providers':
+        case 'agent_status_providers':
           return await this.getProviders(apiUrl, args.provider);
 
-        case 'claude_status_models':
+        case 'agent_status_models':
           return await this.getModels(apiUrl, args.model);
 
-        case 'claude_status_storage':
+        case 'agent_status_storage':
           return await this.getStorage(apiUrl);
 
-        case 'claude_status_tokens':
+        case 'agent_status_tokens':
           return await this.getTokens(apiUrl, args.period);
 
-        case 'claude_status_errors':
+        case 'agent_status_errors':
           return await this.getErrors(apiUrl, args.limit, args.type);
 
-        case 'claude_status_plugins':
+        case 'agent_status_plugins':
           return await this.getPlugins(apiUrl);
 
-        case 'claude_status_diagnose':
+        case 'agent_status_diagnose':
           return await this.diagnose(apiUrl, args.component);
 
-        case 'claude_status_sync_push':
+        case 'agent_status_sync_push':
           return await this.syncPush(apiUrl, args);
 
         default:
@@ -452,7 +452,7 @@ export class ClaudeStatusMCPServer {
             command: 'npx',
             args: ['-y', 'agent-status', 'mcp'],
             env: {
-              CLAUDE_STATUS_API_URL: 'http://localhost:3001',
+              AGENT_STATUS_API_URL: 'http://localhost:3001',
             },
           },
         },
@@ -502,7 +502,7 @@ export class ClaudeStatusMCPServer {
    */
   async shutdown(): Promise<void> {
     this.isInitialized = false;
-    console.error('✓ Claude-Status MCP Server shutdown');
+    console.error('✓ Agent-Status MCP Server shutdown');
   }
 }
 

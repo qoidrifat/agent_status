@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/auto-sync
+ * @agent-status/plugins/auto-sync
  * Auto-sync module — third-party data push integration.
  */
 

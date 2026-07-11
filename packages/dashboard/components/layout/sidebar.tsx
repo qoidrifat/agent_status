@@ -98,12 +98,12 @@ export function Sidebar() {
           <div className="flex items-center gap-2.5">
             <img
               src="/logo.png"
-              alt="Claude Status"
+              alt="Agent Status"
               className="w-8 h-8 rounded-lg object-contain"
             />
             <div className="flex flex-col">
               <span className="text-sm font-semibold text-text-primary leading-tight">
-                Claude Status
+                Agent Status
               </span>
               <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10.5px] text-text-muted">Local-first</span>
@@ -214,7 +214,7 @@ export function Sidebar() {
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-[12.5px] font-medium text-text-primary truncate">
-                  claude-status
+                  agent-status
                 </div>
                 <div className="text-[10.5px] text-text-muted truncate">
                   Local Instance

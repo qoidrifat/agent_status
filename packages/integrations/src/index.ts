@@ -1,6 +1,6 @@
 /**
- * @claude-status/integrations
- * External integrations for Claude Status
+ * @agent-status/integrations
+ * External integrations for Agent Status
  */
 
 export const version = '1.0.0';

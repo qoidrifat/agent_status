@@ -60,6 +60,11 @@ export interface ErrorMetrics {
     timestamp: Date;
     severity: "low" | "medium" | "high" | "critical";
   }>;
+  history?: {
+    timestamps: string[];
+    errorCount: number[];
+    errorRate: number[];
+  };
 }
 
 export interface LatencyMetrics {
@@ -73,6 +78,14 @@ export interface LatencyMetrics {
     provider: string;
     model: string;
   }>;
+  history?: {
+    timestamps: string[];
+    avg: number[];
+    p50: number[];
+    p95: number[];
+    p99: number[];
+    requestCount: number[];
+  };
 }
 
 export interface HealthScore {

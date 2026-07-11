@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/core",
+  "name": "@agent-status/core",
   "version": "1.0.0",
-  "description": "Core domain logic and business rules for Claude Status",
+  "description": "Core domain logic and business rules for Agent Status",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -30,11 +30,11 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "core",
     "domain",
     "business-logic"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

@@ -1,5 +1,5 @@
 /**
- * @claude-status/integrations/claude-code
+ * @agent-status/integrations/claude-code
  * Claude Code hook integration
  */
 
@@ -111,10 +111,10 @@ export class ClaudeCodeHookManager {
    */
   getInstallScript(): string {
     return `#!/bin/bash
-# Claude-Status Hook Installation Script
+# Agent-Status Hook Installation Script
 
 HOOK_DIR="$HOME/.config/claude/hooks"
-CLAUDE_STATUS_ENDPOINT="http://localhost:3001/api/hooks"
+AGENT_STATUS_ENDPOINT="http://localhost:3001/api/hooks"
 
 # Create hooks directory if it doesn't exist
 mkdir -p "$HOOK_DIR"
@@ -122,7 +122,7 @@ mkdir -p "$HOOK_DIR"
 # Session Start Hook
 cat > "$HOOK_DIR/session-start.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/session-start" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/session-start" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -131,7 +131,7 @@ EOF
 # User Prompt Submit Hook
 cat > "$HOOK_DIR/user-prompt-submit.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/user-prompt-submit" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/user-prompt-submit" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\",\\"prompt\\":\\"$USER_PROMPT\\"}" \\
   --silent --output /dev/null
@@ -140,7 +140,7 @@ EOF
 # Post Tool Use Hook
 cat > "$HOOK_DIR/post-tool-use.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/post-tool-use" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/post-tool-use" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\",\\"tool\\":\\"$TOOL_NAME\\",\\"status\\":\\"$TOOL_STATUS\\"}" \\
   --silent --output /dev/null
@@ -149,7 +149,7 @@ EOF
 # Stop Hook
 cat > "$HOOK_DIR/stop.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/stop" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/stop" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -158,7 +158,7 @@ EOF
 # Session End Hook
 cat > "$HOOK_DIR/session-end.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/session-end" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/session-end" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -167,7 +167,7 @@ EOF
 # Config Change Hook
 cat > "$HOOK_DIR/config-change.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/config-change" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/config-change" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"config\\":\\"$CONFIG_PATH\\"}" \\
   --silent --output /dev/null
@@ -176,9 +176,9 @@ EOF
 # Make all hooks executable
 chmod +x "$HOOK_DIR"/*.sh
 
-echo "✓ Claude-Status hooks installed successfully"
+echo "✓ Agent-Status hooks installed successfully"
 echo "  Location: $HOOK_DIR"
-echo "  Endpoint: $CLAUDE_STATUS_ENDPOINT"
+echo "  Endpoint: $AGENT_STATUS_ENDPOINT"
 `;
   }
 
@@ -187,7 +187,7 @@ echo "  Endpoint: $CLAUDE_STATUS_ENDPOINT"
    */
   getUninstallScript(): string {
     return `#!/bin/bash
-# Claude-Status Hook Uninstallation Script
+# Agent-Status Hook Uninstallation Script
 
 HOOK_DIR="$HOME/.config/claude/hooks"
 
@@ -199,7 +199,7 @@ rm -f "$HOOK_DIR/stop.sh"
 rm -f "$HOOK_DIR/session-end.sh"
 rm -f "$HOOK_DIR/config-change.sh"
 
-echo "✓ Claude-Status hooks uninstalled successfully"
+echo "✓ Agent-Status hooks uninstalled successfully"
 `;
   }
 

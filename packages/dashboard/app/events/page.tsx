@@ -77,7 +77,7 @@ export default function EventsPage() {
 
         {/* Summary Stats */}
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '0ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Total Events
@@ -93,8 +93,8 @@ export default function EventsPage() {
             </CardContent>
           </Card>
 
-          {eventTypes.slice(0, 3).map((type) => (
-            <Card key={type}>
+          {eventTypes.slice(0, 3).map((type, idx) => (
+            <Card key={type} className="animate-fade-in" style={{ animationDelay: `${(idx + 1) * 80}ms` }}>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-text-muted capitalize">
                   {type}

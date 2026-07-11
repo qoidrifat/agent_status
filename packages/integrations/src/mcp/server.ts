@@ -1,5 +1,5 @@
 /**
- * @claude-status/integrations/mcp/server
+ * @agent-status/integrations/mcp/server
  * Real MCP server over stdio (JSON-RPC) using @modelcontextprotocol/sdk.
  *
  * Wraps the transport-agnostic {@link ClaudeStatusMCPServer} (tool definitions
@@ -16,7 +16,7 @@ import {
 import { ClaudeStatusMCPServer } from './index.js';
 
 /**
- * Build an SDK Server wired to the Claude-Status tool implementations.
+ * Build an SDK Server wired to the Agent-Status tool implementations.
  * Exposed for tests; `startStdioServer` is the normal entry point.
  */
 export function createMcpServer(): { server: Server; impl: ClaudeStatusMCPServer } {

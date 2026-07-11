@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* ============================================
-   Claude Status — Glassmorphism Design System
+   Agent Status — Glassmorphism Design System
    Philosophy: Deep. Glassy. Premium.
    ============================================ */
 
@@ -154,6 +154,7 @@
 
   .glass:hover {
     border-color: rgba(255, 255, 255, 0.12);
+    transform: scale(1.02);
   }
 
   /* Glass Sidebar */

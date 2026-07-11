@@ -10,7 +10,7 @@ import { version } from './index.js';
 
 const program = new Command();
 
-const API_BASE = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
+const API_BASE = process.env.AGENT_STATUS_API_URL || 'http://localhost:3001';
 const API = `${API_BASE}/api`;
 
 /** Fetch JSON from the local API, with a friendly hint when it is not running. */
@@ -97,7 +97,7 @@ program
   .command('mcp')
   .description('Run the MCP server over stdio (for Claude Code / other agents)')
   .action(async () => {
-    const { startStdioServer } = await import('@claude-status/integrations');
+    const { startStdioServer } = await import('@agent-status/integrations');
     await startStdioServer();
     // Resolves when the transport closes; keep the process alive meanwhile.
   });
@@ -110,7 +110,7 @@ program
   .option('--hooks', 'Print only the hook install script')
   .option('--mcp', 'Print only the MCP server config')
   .action(async (opts: { hooks?: boolean; mcp?: boolean }) => {
-    const { hookManager, mcpServer } = await import('@claude-status/integrations');
+    const { hookManager, mcpServer } = await import('@agent-status/integrations');
     const showAll = !opts.hooks && !opts.mcp;
 
     if (opts.mcp || showAll) {

@@ -15,7 +15,7 @@
  *     - PUT /api/config      → persists configuration
  *
  *   This script shows how ANY external service (monitoring, CI, custom tooling)
- *   can push data to the Claude Status dashboard in real-time via the HTTP sync endpoint.
+ *   can push data to the Agent Status dashboard in real-time via the HTTP sync endpoint.
  *
  * Usage:
  *   npx tsx examples/sync-push-client.ts

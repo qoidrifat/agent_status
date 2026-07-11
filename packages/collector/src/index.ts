@@ -1,5 +1,5 @@
 /**
- * @claude-status/collector
+ * @agent-status/collector
  * Claude Code data collector — pipes hook events into the storage layer
  * via the API ingestion endpoint.
  *
@@ -9,11 +9,11 @@
  *   node dist/index.js --once       # record a single request and exit
  */
 
-import { createStorage, purgeSeedData } from '@claude-status/storage';
+import { createStorage, purgeSeedData } from '@agent-status/storage';
 import { startTranscriptWatcher, defaultProjectsDir } from './transcript-watcher.js';
 import { startProviderProber } from './provider-prober.js';
 
-const API_URL = process.env.CLAUDE_STATUS_API_URL || 'http://localhost:3001';
+const API_URL = process.env.AGENT_STATUS_API_URL || 'http://localhost:3001';
 const INGEST_URL = `${API_URL}/api/ingest`;
 
 interface RecordRequestInput {
@@ -55,7 +55,7 @@ async function ingestRequest(data: RecordRequestInput): Promise<boolean> {
  */
 function installHooks(): void {
   // Dynamic import for ESM compatibility
-  import('@claude-status/integrations').then(({ hookManager }) => {
+  import('@agent-status/integrations').then(({ hookManager }) => {
     const script = hookManager.getInstallScript();
     console.log('[collector] Claude Code hook install script:');
     console.log('');
@@ -66,7 +66,7 @@ function installHooks(): void {
     console.log('');
     console.log('Manual hook setup:');
     console.log(`  Claude Code hooks endpoint: ${API_URL}/api/hooks`);
-    console.log(`  Install: ~/.claude/claude_status_hooks.sh`);
+    console.log(`  Install: ~/.claude/agent_status_hooks.sh`);
   });
 }
 
@@ -97,7 +97,7 @@ function ingestDirect(
  * Start the collector daemon.
  */
 async function startDaemon(backfill: boolean): Promise<void> {
-  console.log('[collector] Starting Claude Status data collector...');
+  console.log('[collector] Starting Agent Status data collector...');
   console.log(`[collector] API endpoint: ${API_URL}`);
   console.log(`[collector] Ingest URL: ${INGEST_URL}`);
   console.log('');
@@ -105,10 +105,10 @@ async function startDaemon(backfill: boolean): Promise<void> {
   const storage = createStorage();
   const repo = storage.repository;
 
-  const projectsDir = process.env.CLAUDE_STATUS_PROJECTS_DIR || defaultProjectsDir();
-  const providerName = process.env.CLAUDE_STATUS_PROVIDER_NAME || 'Claude Code';
-  const providerType = process.env.CLAUDE_STATUS_PROVIDER_TYPE || 'anthropic';
-  const pollMs = Number(process.env.CLAUDE_STATUS_POLL_MS) || 3000;
+  const projectsDir = process.env.AGENT_STATUS_PROJECTS_DIR || defaultProjectsDir();
+  const providerName = process.env.AGENT_STATUS_PROVIDER_NAME || 'Claude Code';
+  const providerType = process.env.AGENT_STATUS_PROVIDER_TYPE || 'anthropic';
+  const pollMs = Number(process.env.AGENT_STATUS_POLL_MS) || 3000;
 
   console.log('[collector] Connected to local storage');
   console.log(`[collector] Watching transcripts: ${projectsDir}`);
@@ -134,7 +134,7 @@ async function startDaemon(backfill: boolean): Promise<void> {
 
   // Provider prober: ping each provider's api_url so uptime/latency/status stay
   // live even for providers with no traffic yet.
-  const healthIntervalMs = Number(process.env.CLAUDE_STATUS_HEALTH_MS) || 30_000;
+  const healthIntervalMs = Number(process.env.AGENT_STATUS_HEALTH_MS) || 30_000;
   console.log(`[collector] Probing provider health every ${healthIntervalMs}ms`);
   const stopProber = startProviderProber({
     apiUrl: API_URL,

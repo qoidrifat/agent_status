@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/auto-sync
+ * @agent-status/plugins/auto-sync
  * AutoSyncManager — manages registered SyncProvider instances
  * and integrates with the API server / WebSocket broadcast.
  */

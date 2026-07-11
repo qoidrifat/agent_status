@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/integrations",
+  "name": "@agent-status/integrations",
   "version": "1.0.0",
-  "description": "External integrations for Claude Status - Claude Code hooks and MCP server",
+  "description": "External integrations for Agent Status - Claude Code hooks and MCP server",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -42,12 +42,12 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "integrations",
     "claude-code",
     "mcp",
     "hooks"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

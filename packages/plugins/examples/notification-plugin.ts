@@ -34,8 +34,8 @@ export class NotificationPlugin extends BasePlugin {
       name: "Notification Plugin",
       version: "1.0.0",
       description: "Sends notifications when monitoring thresholds are exceeded",
-      author: "Claude Status Team",
-      homepage: "https://github.com/claude-status/plugins/notification",
+      author: "Agent Status Team",
+      homepage: "https://github.com/agent-status/plugins/notification",
       license: "MIT",
       tags: ["notifications", "alerts", "monitoring"],
     };
@@ -153,7 +153,7 @@ export class NotificationPlugin extends BasePlugin {
           message,
           severity,
           timestamp: new Date().toISOString(),
-          source: "claude-status",
+          source: "agent-status",
         }),
       });
     } catch (error) {
@@ -194,7 +194,7 @@ export class NotificationPlugin extends BasePlugin {
         body: JSON.stringify({
           embeds: [
             {
-              title: "Claude Status Alert",
+              title: "Agent Status Alert",
               description: message,
               color,
               timestamp: new Date().toISOString(),

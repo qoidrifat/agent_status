@@ -1,6 +1,6 @@
 /**
- * @claude-status/monitor
- * Monitoring engine for Claude Status
+ * @agent-status/monitor
+ * Monitoring engine for Agent Status
  */
 
 export const version = '1.0.0';

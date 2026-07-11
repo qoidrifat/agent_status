@@ -123,7 +123,7 @@ export default function SettingsPage() {
                   </label>
                   <input
                     type="text"
-                    defaultValue="Claude Status"
+                    defaultValue="Agent Status"
                     className="w-full rounded-md border border-border-subtle bg-slate-dark px-3 py-2 text-sm text-text-primary focus:border-accent-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
                     onChange={() => setHasChanges(true)}
                   />

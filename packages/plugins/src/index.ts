@@ -1,6 +1,6 @@
 /**
- * @claude-status/plugins
- * Plugin system for Claude Status
+ * @agent-status/plugins
+ * Plugin system for Agent Status
  */
 
 export const version = '1.0.0';

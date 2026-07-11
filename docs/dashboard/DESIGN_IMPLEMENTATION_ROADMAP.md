@@ -2,7 +2,7 @@
 
 ## 🎯 Overview
 
-This document outlines the complete redesign implementation for Claude-Status Dashboard following the Claude Intelligence Design System (CIDS).
+This document outlines the complete redesign implementation for Agent-Status Dashboard following the Claude Intelligence Design System (CIDS).
 
 ---
 

@@ -1,5 +1,5 @@
 /**
- * @claude-status/api/errors
+ * @agent-status/api/errors
  * Typed error classes for consistent API error responses.
  */
 

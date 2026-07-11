@@ -325,6 +325,7 @@ export class Repository {
         p50: lBuckets.map((b) => percentile(b, 50)),
         p95: lBuckets.map((b) => percentile(b, 95)),
         p99: lBuckets.map((b) => percentile(b, 99)),
+        requestCount: lBuckets.map((b) => b.length),
       },
     };
   }

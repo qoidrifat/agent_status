@@ -1,6 +1,6 @@
-# @claude-status/api
+# @agent-status/api
 
-REST + WebSocket server for the Claude Status dashboard.
+REST + WebSocket server for the Agent Status dashboard.
 
 Base URL: `http://localhost:3001/api`
 
@@ -8,7 +8,7 @@ Base URL: `http://localhost:3001/api`
 
 ## Error Response Format
 
-Every API error returns a consistent JSON object. This is the **single source of truth** for all error responses across the entire Claude Status API.
+Every API error returns a consistent JSON object. This is the **single source of truth** for all error responses across the entire Agent Status API.
 
 ### Standard Error Schema
 

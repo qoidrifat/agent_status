@@ -1,6 +1,6 @@
-# 📘 Panduan Lengkap Setup Claude Status untuk Pemula
+# 📘 Panduan Lengkap Setup Agent Status untuk Pemula
 
-> **Dokumen ini akan memandu Anda langkah demi langkah untuk menjalankan project Claude Status di komputer Anda.**
+> **Dokumen ini akan memandu Anda langkah demi langkah untuk menjalankan project Agent Status di komputer Anda.**
 >
 > Dibuat khusus untuk pemula — tidak perlu pengalaman coding sebelumnya!
 
@@ -8,11 +8,11 @@
 
 ## 📋 Daftar Isi
 
-1. [Apa Itu Claude Status?](#1-apa-itu-claude-status)
+1. [Apa Itu Agent Status?](#1-apa-itu-agent-status)
 2. [Persiapan — Apa Saja yang Dibutuhkan](#2-persiapan--apa-saja-yang-dibutuhkan)
 3. [Cek Spesifikasi Komputer](#3-cek-spesifikasi-komputer)
 4. [Install Node.js dan npm](#4-install-nodejs-dan-npm)
-5. [Download Project Claude Status](#5-download-project-claude-status)
+5. [Download Project Agent Status](#5-download-project-agent-status)
 6. [Install Semua Dependency](#6-install-semua-dependency)
 7. [Build Project](#7-build-project)
 8. [Menjalankan Project](#8-menjalankan-project)
@@ -26,9 +26,9 @@
 
 ---
 
-## 1. Apa Itu Claude Status?
+## 1. Apa Itu Agent Status?
 
-**Claude Status** adalah aplikasi **monitoring** (pemantau) untuk **Claude Code**. Claude Code adalah asisten AI dari Anthropic yang membantu programmer menulis kode.
+**Agent Status** adalah aplikasi **monitoring** (pemantau) untuk **Claude Code**. Claude Code adalah asisten AI dari Anthropic yang membantu programmer menulis kode.
 
 ### Analogi Sederhana
 
@@ -38,7 +38,7 @@ Bayangkan Anda punya **dashboard mobil** yang menunjukkan:
 - 🌡️ Suhu mesin
 - 🔧 Apakah ada yang rusak
 
-**Claude Status** adalah **dashboard untuk Claude Code**. Ia memantau:
+**Agent Status** adalah **dashboard untuk Claude Code**. Ia memantau:
 - ✅ **Provider AI** — Apakah API provider (Anthropic, OpenAI, dll) berfungsi normal?
 - 🤖 **Kinerja Model** — Seberapa cepat model AI merespon?
 - 💾 **Penyimpanan** — Berapa banyak data yang terpakai?
@@ -46,7 +46,7 @@ Bayangkan Anda punya **dashboard mobil** yang menunjukkan:
 - ⚠️ **Error** — Apakah ada error yang terjadi?
 - ⏱️ **Latency** — Seberapa cepat respons AI?
 
-### Keunggulan Claude Status
+### Keunggulan Agent Status
 
 | Fitur | Keterangan |
 |-------|-----------|
@@ -188,9 +188,9 @@ Jika ingin menggunakan Git untuk download project:
 
 ---
 
-## 5. Download Project Claude Status
+## 5. Download Project Agent Status
 
-Ada dua cara untuk mendapatkan project Claude Status.
+Ada dua cara untuk mendapatkan project Agent Status.
 
 ### Cara A: Download ZIP (Paling Mudah untuk Pemula)
 
@@ -199,11 +199,11 @@ Ada dua cara untuk mendapatkan project Claude Status.
 3. Pilih **"Download ZIP"**
 4. Ekstrak file ZIP ke folder `D:\Workspace\`
    - Klik kanan file ZIP → **Extract All**
-   - Pilih folder tujuan: `D:\Workspace\claude-status`
+   - Pilih folder tujuan: `D:\Workspace\agent-status`
 5. Buka terminal dan masuk ke folder project:
 
 ```bash
-cd D:\Workspace\claude-status
+cd D:\Workspace\agent-status
 ```
 
 ### Cara B: Clone dengan Git (Untuk Developer)
@@ -212,7 +212,7 @@ cd D:\Workspace\claude-status
 # Buka terminal, lalu ketik:
 cd D:\Workspace
 git clone https://github.com/qoidrifat/agent-status.git
-cd claude-status
+cd agent-status
 ```
 
 ### Verifikasi Folder Project
@@ -245,7 +245,7 @@ dir
 ### Jalankan Perintah Install
 
 ```bash
-# Pastikan Anda berada di folder D:\Workspace\claude-status
+# Pastikan Anda berada di folder D:\Workspace\agent-status
 npm install
 ```
 
@@ -324,15 +324,15 @@ npm run build
 ### Output yang Diharapkan
 
 ```
-@claude-status/core@1.0.0 build
-@claude-status/storage@1.0.0 build
-@claude-status/monitor@1.0.0 build
-@claude-status/telemetry@1.0.0 build
-@claude-status/plugins@1.0.0 build
-@claude-status/api@1.0.0 build
-@claude-status/cli@1.0.0 build
-@claude-status/dashboard@1.0.0 build
-@claude-status/integrations@1.0.0 build
+@agent-status/core@1.0.0 build
+@agent-status/storage@1.0.0 build
+@agent-status/monitor@1.0.0 build
+@agent-status/telemetry@1.0.0 build
+@agent-status/plugins@1.0.0 build
+@agent-status/api@1.0.0 build
+@agent-status/cli@1.0.0 build
+@agent-status/dashboard@1.0.0 build
+@agent-status/integrations@1.0.0 build
 ```
 
 Semua harus menampilkan **"Build success"** atau **"⚡️ Build success"**.
@@ -364,7 +364,7 @@ Ada beberapa cara untuk menjalankan project.
 Mode development cocok jika Anda ingin melihat perubahan kode secara langsung (auto-reload).
 
 ```bash
-# Dari folder project (D:\Workspace\claude-status)
+# Dari folder project (D:\Workspace\agent-status)
 npm run dev
 ```
 
@@ -397,13 +397,13 @@ npm start
 Setelah menjalankan `npm run dev`, terminal akan menampilkan:
 
 ```
-> claude-status@1.0.0 dev
+> agent-status@1.0.0 dev
 > npm run dev --workspaces --if-present
 
-> @claude-status/api@1.0.0 dev
+> @agent-status/api@1.0.0 dev
 > Server running on http://localhost:3001
 
-> @claude-status/dashboard@1.0.0 dev
+> @agent-status/dashboard@1.0.0 dev
 > Ready on http://localhost:5678
 ```
 
@@ -432,7 +432,7 @@ Halaman dashboard akan menampilkan:
 
 ```
 ┌─────────────────────────────────────────────────┐
-│  🔍 Claude Status                    🔔 ⚙️    │
+│  🔍 Agent Status                    🔔 ⚙️    │
 │                                                    │
 │  Dashboard Overview                                │
 │  Real-time monitoring untuk Claude Code            │
@@ -487,7 +487,7 @@ Gunakan sidebar di sebelah kiri untuk berpindah halaman. Setiap ikon mewakili ha
 Berikut adalah penjelasan struktur folder project:
 
 ```
-D:\Workspace\claude-status\          ← Folder utama project
+D:\Workspace\agent-status\          ← Folder utama project
 │
 ├── 📁 packages\                      ← Semua kode utama ada di sini
 │   │
@@ -554,7 +554,7 @@ D:\Workspace\claude-status\          ← Folder utama project
 
 ### Command dari Folder Utama
 
-Berjalan dari `D:\Workspace\claude-status`:
+Berjalan dari `D:\Workspace\agent-status`:
 
 | Perintah | Fungsi | Kapan Dipakai |
 |----------|--------|---------------|
@@ -588,13 +588,13 @@ Berjalan dari `D:\Workspace\claude-status`:
 
 ## 12. Cara Menggunakan CLI
 
-CLI (Command Line Interface) adalah cara menggunakan Claude Status dari terminal.
+CLI (Command Line Interface) adalah cara menggunakan Agent Status dari terminal.
 
 ### Melihat Semua Perintah
 
 ```bash
 # Jika sudah di-link secara global
-claude-status --help
+agent-status --help
 
 # Atau jalankan langsung dari folder packages/cli
 node packages/cli/dist/cli.js --help
@@ -606,67 +606,67 @@ node packages/cli/dist/cli.js --help
 
 ```bash
 # Cek status kesehatan
-claude-status health
+agent-status health
 
 # Lihat daftar provider
-claude-status providers
+agent-status providers
 
 # Lihat model AI
-claude-status models
+agent-status models
 
 # Cek penggunaan storage
-claude-status storage
+agent-status storage
 
 # Lihat pemakaian token
-claude-status tokens
+agent-status tokens
 
 # Lihat error terbaru
-claude-status errors
+agent-status errors
 ```
 
 #### Perintah Service
 
 ```bash
 # Mulai service
-claude-status start
+agent-status start
 
 # Hentikan service
-claude-status stop
+agent-status stop
 
 # Restart service
-claude-status restart
+agent-status restart
 
 # Cek status service
-claude-status status
+agent-status status
 
 # Lihat log
-claude-status logs
+agent-status logs
 ```
 
 #### Perintah Konfigurasi
 
 ```bash
 # Lihat konfigurasi saat ini
-claude-status config show
+agent-status config show
 
 # Edit konfigurasi
-claude-status config edit
+agent-status config edit
 
 # Reset ke pengaturan awal
-claude-status config reset
+agent-status config reset
 ```
 
 #### Perintah Diagnostik
 
 ```bash
 # Jalankan diagnosa
-claude-status diagnose
+agent-status diagnose
 
 # Audit konfigurasi
-claude-status audit
+agent-status audit
 
 # Buat laporan
-claude-status report
+agent-status report
 ```
 
 ---
@@ -850,7 +850,7 @@ Jika ada masalah, cek hal-hal berikut:
 
 ## 🎉 Selamat! Project Siap Digunakan
 
-Anda telah berhasil melakukan setup Claude Status! Berikut ringkasan yang sudah Anda lakukan:
+Anda telah berhasil melakukan setup Agent Status! Berikut ringkasan yang sudah Anda lakukan:
 
 ### Yang Sudah Dilakukan
 
@@ -875,7 +875,7 @@ Anda telah berhasil melakukan setup Claude Status! Berikut ringkasan yang sudah 
 ### Perintah Cepat yang Sering Dipakai
 
 ```bash
-# Dari folder D:\Workspace\claude-status
+# Dari folder D:\Workspace\agent-status
 
 npm install        # Install dependency (pertama kali)
 npm run build      # Build project
@@ -884,7 +884,7 @@ npm run dev        # Jalankan project
 
 ---
 
-> **Dokumen ini dibuat khusus untuk pemula yang ingin memulai dengan Claude Status.**
+> **Dokumen ini dibuat khusus untuk pemula yang ingin memulai dengan Agent Status.**
 >
 > Jika ada yang kurang jelas, jangan ragu untuk bertanya atau mencari bantuan di komunitas.
 >

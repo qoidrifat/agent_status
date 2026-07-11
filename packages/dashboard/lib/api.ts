@@ -1,5 +1,5 @@
 /**
- * API Client for Claude-Status Dashboard
+ * API Client for Agent-Status Dashboard
  * Handles all HTTP requests to the backend API
  */
 
@@ -322,6 +322,7 @@ export async function getLatencyMetrics(timeRange?: string) {
       p50: number[];
       p95: number[];
       p99: number[];
+      requestCount: number[];
     };
   }>(`/latency${params}`);
 }

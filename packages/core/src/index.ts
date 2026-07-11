@@ -1,6 +1,6 @@
 /**
- * @claude-status/core
- * Core domain logic and business rules for Claude Status
+ * @agent-status/core
+ * Core domain logic and business rules for Agent Status
  */
 
 export const version = '1.0.0';

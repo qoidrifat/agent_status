@@ -1,6 +1,6 @@
 /**
- * @claude-status/storage
- * Local-first SQLite persistence layer for Claude Status.
+ * @agent-status/storage
+ * Local-first SQLite persistence layer for Agent Status.
  */
 export const version = '1.0.0';
 
@@ -41,8 +41,8 @@ export interface Storage {
 export function createStorage(options: StorageOptions = {}): Storage {
   const db = openDatabase(options.dbPath);
   // Seeding is OFF by default so the dashboard shows only real ingested data.
-  // Opt in explicitly with `{ seed: true }` or CLAUDE_STATUS_SEED=1.
-  const seed = options.seed ?? process.env.CLAUDE_STATUS_SEED === '1';
+  // Opt in explicitly with `{ seed: true }` or AGENT_STATUS_SEED=1.
+  const seed = options.seed ?? process.env.AGENT_STATUS_SEED === '1';
   if (seed) seedDatabase(db);
   const repository = new Repository(db);
   return {

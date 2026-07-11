@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/sync-providers
+ * @agent-status/plugins/sync-providers
  * BaseSyncProvider — template for implementing SyncProvider.
  *
  * Third-party integrators should extend this class and override:

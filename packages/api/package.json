@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/api",
+  "name": "@agent-status/api",
   "version": "1.0.0",
-  "description": "REST API server for Claude Status - provides HTTP endpoints, WebSocket, and SSE",
+  "description": "REST API server for Agent Status - provides HTTP endpoints, WebSocket, and SSE",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,7 +22,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@claude-status/storage": "*",
+    "@agent-status/storage": "*",
     "cors": "^2.8.5",
     "express": "^4.18.2",
     "helmet": "^7.1.0",
@@ -39,12 +39,12 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "api",
     "rest",
     "websocket",
     "server"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

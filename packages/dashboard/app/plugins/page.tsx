@@ -91,7 +91,7 @@ export default function PluginsPage() {
 
         {/* Summary Stats */}
         <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '0ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Total Plugins
@@ -107,7 +107,7 @@ export default function PluginsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '80ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Active
@@ -123,7 +123,7 @@ export default function PluginsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '160ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Inactive
@@ -139,7 +139,7 @@ export default function PluginsPage() {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="animate-fade-in" style={{ animationDelay: '240ms' }}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium text-text-muted">
                 Errors
@@ -208,7 +208,7 @@ export default function PluginsPage() {
                   No Plugins Installed
                 </h3>
                 <p className="mb-6 max-w-md text-sm text-text-secondary">
-                  Extend Claude-Status with custom plugins. Browse the marketplace to find
+                  Extend Agent-Status with custom plugins. Browse the marketplace to find
                   plugins for logging, metrics export, notifications, and more.
                 </p>
                 <div className="flex gap-2">

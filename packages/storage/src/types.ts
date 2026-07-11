@@ -109,7 +109,7 @@ export interface LatencyMetrics {
   p95: number;
   p99: number;
   slowestRequests: Array<{ timestamp: string; duration: number; provider: string; model: string }>;
-  history: { timestamps: string[]; avg: number[]; p50: number[]; p95: number[]; p99: number[] };
+  history: { timestamps: string[]; avg: number[]; p50: number[]; p95: number[]; p99: number[]; requestCount: number[] };
 }
 
 export interface ErrorMetrics {

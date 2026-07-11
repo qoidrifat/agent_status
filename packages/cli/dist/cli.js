@@ -2785,10 +2785,10 @@ var require_commander = __commonJS({
   }
 });
 
-// ../integrations/dist/chunk-STBR4WDK.js
+// ../integrations/dist/chunk-PEGQSIHJ.js
 var HookEvent, ClaudeCodeHookManager, hookManager;
-var init_chunk_STBR4WDK = __esm({
-  "../integrations/dist/chunk-STBR4WDK.js"() {
+var init_chunk_PEGQSIHJ = __esm({
+  "../integrations/dist/chunk-PEGQSIHJ.js"() {
     "use strict";
     HookEvent = /* @__PURE__ */ ((HookEvent2) => {
       HookEvent2["SESSION_START"] = "session-start";
@@ -2859,10 +2859,10 @@ var init_chunk_STBR4WDK = __esm({
        */
       getInstallScript() {
         return `#!/bin/bash
-# Claude-Status Hook Installation Script
+# Agent-Status Hook Installation Script
 
 HOOK_DIR="$HOME/.config/claude/hooks"
-CLAUDE_STATUS_ENDPOINT="http://localhost:3001/api/hooks"
+AGENT_STATUS_ENDPOINT="http://localhost:3001/api/hooks"
 
 # Create hooks directory if it doesn't exist
 mkdir -p "$HOOK_DIR"
@@ -2870,7 +2870,7 @@ mkdir -p "$HOOK_DIR"
 # Session Start Hook
 cat > "$HOOK_DIR/session-start.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/session-start" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/session-start" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -2879,7 +2879,7 @@ EOF
 # User Prompt Submit Hook
 cat > "$HOOK_DIR/user-prompt-submit.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/user-prompt-submit" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/user-prompt-submit" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\",\\"prompt\\":\\"$USER_PROMPT\\"}" \\
   --silent --output /dev/null
@@ -2888,7 +2888,7 @@ EOF
 # Post Tool Use Hook
 cat > "$HOOK_DIR/post-tool-use.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/post-tool-use" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/post-tool-use" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\",\\"tool\\":\\"$TOOL_NAME\\",\\"status\\":\\"$TOOL_STATUS\\"}" \\
   --silent --output /dev/null
@@ -2897,7 +2897,7 @@ EOF
 # Stop Hook
 cat > "$HOOK_DIR/stop.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/stop" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/stop" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -2906,7 +2906,7 @@ EOF
 # Session End Hook
 cat > "$HOOK_DIR/session-end.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/session-end" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/session-end" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"sessionId\\":\\"$SESSION_ID\\"}" \\
   --silent --output /dev/null
@@ -2915,7 +2915,7 @@ EOF
 # Config Change Hook
 cat > "$HOOK_DIR/config-change.sh" << 'EOF'
 #!/bin/bash
-curl -X POST "$CLAUDE_STATUS_ENDPOINT/config-change" \\
+curl -X POST "$AGENT_STATUS_ENDPOINT/config-change" \\
   -H "Content-Type: application/json" \\
   -d "{\\"timestamp\\":\\"$(date -u +%Y-%m-%dT%H:%M:%S.%3NZ)\\",\\"config\\":\\"$CONFIG_PATH\\"}" \\
   --silent --output /dev/null
@@ -2924,9 +2924,9 @@ EOF
 # Make all hooks executable
 chmod +x "$HOOK_DIR"/*.sh
 
-echo "\u2713 Claude-Status hooks installed successfully"
+echo "\u2713 Agent-Status hooks installed successfully"
 echo "  Location: $HOOK_DIR"
-echo "  Endpoint: $CLAUDE_STATUS_ENDPOINT"
+echo "  Endpoint: $AGENT_STATUS_ENDPOINT"
 `;
       }
       /**
@@ -2934,7 +2934,7 @@ echo "  Endpoint: $CLAUDE_STATUS_ENDPOINT"
        */
       getUninstallScript() {
         return `#!/bin/bash
-# Claude-Status Hook Uninstallation Script
+# Agent-Status Hook Uninstallation Script
 
 HOOK_DIR="$HOME/.config/claude/hooks"
 
@@ -2946,7 +2946,7 @@ rm -f "$HOOK_DIR/stop.sh"
 rm -f "$HOOK_DIR/session-end.sh"
 rm -f "$HOOK_DIR/config-change.sh"
 
-echo "\u2713 Claude-Status hooks uninstalled successfully"
+echo "\u2713 Agent-Status hooks uninstalled successfully"
 `;
       }
       /**
@@ -2962,17 +2962,17 @@ echo "\u2713 Claude-Status hooks uninstalled successfully"
   }
 });
 
-// ../integrations/dist/chunk-SIBQSEHX.js
+// ../integrations/dist/chunk-ZR3ZVRQR.js
 var ClaudeStatusMCPServer, mcpServer;
-var init_chunk_SIBQSEHX = __esm({
-  "../integrations/dist/chunk-SIBQSEHX.js"() {
+var init_chunk_ZR3ZVRQR = __esm({
+  "../integrations/dist/chunk-ZR3ZVRQR.js"() {
     "use strict";
     ClaudeStatusMCPServer = class {
       config;
       isInitialized = false;
       constructor() {
         this.config = {
-          name: "claude-status",
+          name: "agent-status",
           version: "1.0.0",
           tools: this.getTools()
         };
@@ -2985,7 +2985,7 @@ var init_chunk_SIBQSEHX = __esm({
           return;
         }
         this.isInitialized = true;
-        console.error("\u2713 Claude-Status MCP Server initialized");
+        console.error("\u2713 Agent-Status MCP Server initialized");
       }
       /**
        * Get available MCP tools
@@ -2993,7 +2993,7 @@ var init_chunk_SIBQSEHX = __esm({
       getTools() {
         return [
           {
-            name: "claude_status_health",
+            name: "agent_status_health",
             description: "Get current Claude Code health status and metrics",
             inputSchema: {
               type: "object",
@@ -3001,7 +3001,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_providers",
+            name: "agent_status_providers",
             description: "Get AI provider status and metrics",
             inputSchema: {
               type: "object",
@@ -3014,7 +3014,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_models",
+            name: "agent_status_models",
             description: "Get AI model usage statistics and performance metrics",
             inputSchema: {
               type: "object",
@@ -3027,7 +3027,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_storage",
+            name: "agent_status_storage",
             description: "Get storage usage metrics and alerts",
             inputSchema: {
               type: "object",
@@ -3035,7 +3035,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_tokens",
+            name: "agent_status_tokens",
             description: "Get token usage analytics and cost estimates",
             inputSchema: {
               type: "object",
@@ -3049,7 +3049,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_errors",
+            name: "agent_status_errors",
             description: "Get recent errors and error analysis",
             inputSchema: {
               type: "object",
@@ -3066,7 +3066,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_plugins",
+            name: "agent_status_plugins",
             description: "Get installed plugins and their health status",
             inputSchema: {
               type: "object",
@@ -3074,7 +3074,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_diagnose",
+            name: "agent_status_diagnose",
             description: "Run comprehensive system diagnostics",
             inputSchema: {
               type: "object",
@@ -3087,7 +3087,7 @@ var init_chunk_SIBQSEHX = __esm({
             }
           },
           {
-            name: "claude_status_sync_push",
+            name: "agent_status_sync_push",
             description: "Push arbitrary data to the dashboard in real-time via the auto-sync endpoint. Use this to update providers, models, tokens, latency, errors, storage, events, logs, or custom data.",
             inputSchema: {
               type: "object",
@@ -3119,26 +3119,26 @@ var init_chunk_SIBQSEHX = __esm({
           throw new Error("MCP server not initialized. Call initialize() first.");
         }
         try {
-          const baseUrl = process.env.CLAUDE_STATUS_API_URL || "http://localhost:3001";
+          const baseUrl = process.env.AGENT_STATUS_API_URL || "http://localhost:3001";
           const apiUrl = `${baseUrl}/api`;
           switch (toolName) {
-            case "claude_status_health":
+            case "agent_status_health":
               return await this.getHealth(apiUrl);
-            case "claude_status_providers":
+            case "agent_status_providers":
               return await this.getProviders(apiUrl, args.provider);
-            case "claude_status_models":
+            case "agent_status_models":
               return await this.getModels(apiUrl, args.model);
-            case "claude_status_storage":
+            case "agent_status_storage":
               return await this.getStorage(apiUrl);
-            case "claude_status_tokens":
+            case "agent_status_tokens":
               return await this.getTokens(apiUrl, args.period);
-            case "claude_status_errors":
+            case "agent_status_errors":
               return await this.getErrors(apiUrl, args.limit, args.type);
-            case "claude_status_plugins":
+            case "agent_status_plugins":
               return await this.getPlugins(apiUrl);
-            case "claude_status_diagnose":
+            case "agent_status_diagnose":
               return await this.diagnose(apiUrl, args.component);
-            case "claude_status_sync_push":
+            case "agent_status_sync_push":
               return await this.syncPush(apiUrl, args);
             default:
               return {
@@ -3316,7 +3316,7 @@ var init_chunk_SIBQSEHX = __esm({
                 command: "npx",
                 args: ["-y", "agent-status", "mcp"],
                 env: {
-                  CLAUDE_STATUS_API_URL: "http://localhost:3001"
+                  AGENT_STATUS_API_URL: "http://localhost:3001"
                 }
               }
             }
@@ -3358,7 +3358,7 @@ var init_chunk_SIBQSEHX = __esm({
        */
       async shutdown() {
         this.isInitialized = false;
-        console.error("\u2713 Claude-Status MCP Server shutdown");
+        console.error("\u2713 Agent-Status MCP Server shutdown");
       }
     };
     mcpServer = new ClaudeStatusMCPServer();
@@ -23753,7 +23753,7 @@ var init_stdio2 = __esm({
   }
 });
 
-// ../integrations/dist/chunk-Y5A3KZNO.js
+// ../integrations/dist/chunk-RSPHN7XN.js
 function createMcpServer() {
   const impl = new ClaudeStatusMCPServer();
   const config2 = impl.getConfig();
@@ -23795,10 +23795,10 @@ async function startStdioServer() {
   process.on("SIGINT", () => void shutdown());
   process.on("SIGTERM", () => void shutdown());
 }
-var init_chunk_Y5A3KZNO = __esm({
-  "../integrations/dist/chunk-Y5A3KZNO.js"() {
+var init_chunk_RSPHN7XN = __esm({
+  "../integrations/dist/chunk-RSPHN7XN.js"() {
     "use strict";
-    init_chunk_SIBQSEHX();
+    init_chunk_ZR3ZVRQR();
     init_server2();
     init_stdio2();
     init_types();
@@ -23821,9 +23821,9 @@ var version3;
 var init_dist = __esm({
   "../integrations/dist/index.js"() {
     "use strict";
-    init_chunk_STBR4WDK();
-    init_chunk_Y5A3KZNO();
-    init_chunk_SIBQSEHX();
+    init_chunk_PEGQSIHJ();
+    init_chunk_RSPHN7XN();
+    init_chunk_ZR3ZVRQR();
     version3 = "1.0.0";
   }
 });
@@ -24345,7 +24345,7 @@ var version = "1.0.0";
 
 // src/cli.ts
 var program2 = new Command();
-var API_BASE = process.env.CLAUDE_STATUS_API_URL || "http://localhost:3001";
+var API_BASE = process.env.AGENT_STATUS_API_URL || "http://localhost:3001";
 var API = `${API_BASE}/api`;
 async function apiGet(path) {
   try {

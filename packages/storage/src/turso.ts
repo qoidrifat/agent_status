@@ -1,7 +1,7 @@
 /**
  * Optional Turso (libSQL) remote database integration.
  *
- * Claude Status is local-first: the primary store is the synchronous
+ * Agent Status is local-first: the primary store is the synchronous
  * `node:sqlite` database (see database.ts). Turso is an *optional* layer used
  * for remote/replicated storage and connection health monitoring.
  *

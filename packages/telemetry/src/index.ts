@@ -1,6 +1,6 @@
 /**
- * @claude-status/telemetry
- * Telemetry collection and aggregation for Claude Status
+ * @agent-status/telemetry
+ * Telemetry collection and aggregation for Agent Status
  */
 
 export const version = '1.0.0';

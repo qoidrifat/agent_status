@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/monitor",
+  "name": "@agent-status/monitor",
   "version": "1.0.0",
-  "description": "Monitoring engine for Claude Status - tracks providers, models, storage, tokens, latency, errors, plugins, and config",
+  "description": "Monitoring engine for Agent Status - tracks providers, models, storage, tokens, latency, errors, plugins, and config",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -32,11 +32,11 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "monitoring",
     "observability",
     "metrics"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

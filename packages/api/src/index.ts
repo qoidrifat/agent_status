@@ -1,6 +1,6 @@
 /**
- * @claude-status/api
- * REST + WebSocket server for the Claude Status dashboard.
+ * @agent-status/api
+ * REST + WebSocket server for the Agent Status dashboard.
  * Uses the storage layer for all persistence.
  */
 import { createServer, type Server } from 'node:http';
@@ -16,7 +16,7 @@ import {
   StorageError,
   type Repository,
   type Db,
-} from '@claude-status/storage';
+} from '@agent-status/storage';
 import { ApiError, ValidationError, NotFoundError, ConflictError, RateLimitError, NotImplementedError } from './errors';
 
 // ---- helpers --------------------------------------------------------------
@@ -112,7 +112,7 @@ interface ServerDeps {
 
 function initStorage(): ServerDeps {
   // Seeding is off by default (see createStorage); the dashboard shows only real
-  // ingested data. Set CLAUDE_STATUS_SEED=1 to populate demo data instead.
+  // ingested data. Set AGENT_STATUS_SEED=1 to populate demo data instead.
   const storage = createStorage();
   return storage;
 }
@@ -1021,7 +1021,7 @@ const port = process.env.PORT ? parseInt(process.env.PORT, 10) : 3001;
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const server = createApiServer();
   server.start(port).then((p) => {
-    console.log(`[api] Claude Status API server listening on http://localhost:${p}`);
+    console.log(`[api] Agent Status API server listening on http://localhost:${p}`);
     console.log(`[api] WebSocket on ws://localhost:${p}/ws`);
   }).catch((err) => {
     console.error('[api] Failed to start:', err);

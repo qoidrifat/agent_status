@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/plugins",
+  "name": "@agent-status/plugins",
   "version": "1.0.0",
-  "description": "Plugin system for Claude Status - extensible architecture for custom monitoring plugins",
+  "description": "Plugin system for Agent Status - extensible architecture for custom monitoring plugins",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -37,11 +37,11 @@
     "vitest": "^1.2.0"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "plugins",
     "extensibility",
     "registry"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

@@ -1,7 +1,7 @@
 {
-  "name": "@claude-status/dashboard",
+  "name": "@agent-status/dashboard",
   "version": "1.0.0",
-  "description": "Web dashboard for Claude Status - Next.js application with real-time monitoring",
+  "description": "Web dashboard for Agent Status - Next.js application with real-time monitoring",
   "type": "module",
   "scripts": {
     "dev": "next dev --port 5678",
@@ -29,7 +29,7 @@
     "next": "^16.2.9",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "recharts": "^2.10.3",
+    "recharts": "^3.9.2",
     "tailwind-merge": "^2.6.1",
     "tailwindcss-animate": "^1.0.7",
     "zod": "^3.22.0",
@@ -47,12 +47,12 @@
     "typescript": "^5.3.3"
   },
   "keywords": [
-    "claude-status",
+    "agent-status",
     "dashboard",
     "nextjs",
     "monitoring",
     "ui"
   ],
-  "author": "Claude Status Team",
+  "author": "Agent Status Team",
   "license": "MIT"
 }

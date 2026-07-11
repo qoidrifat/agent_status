@@ -1,4 +1,4 @@
-# Claude-Status Dashboard: Complete Design Audit & Redesign Proposal
+# Agent-Status Dashboard: Complete Design Audit & Redesign Proposal
 
 **Date:** 2026-06-23  
 **Version:** 1.0.0  
@@ -8,7 +8,7 @@
 
 ## 📋 Executive Summary
 
-This document presents a comprehensive design audit of the current Claude-Status dashboard and proposes a complete visual redesign following the newly created **Claude Intelligence Design System (CIDS)**.
+This document presents a comprehensive design audit of the current Agent-Status dashboard and proposes a complete visual redesign following the newly created **Claude Intelligence Design System (CIDS)**.
 
 ### Current State
 The dashboard is functional but lacks emotional engagement and premium feel. It uses generic shadcn/ui components without customization, resulting in a technical, utilitarian appearance.
@@ -146,7 +146,7 @@ Transform into a premium, intelligent monitoring platform inspired by Vercel, Li
 // Current: Top-heavy design
 <header className="border-b bg-card">
   <div className="container mx-auto px-4 py-4">
-    <h1 className="text-3xl font-bold">Claude-Status Dashboard</h1>
+    <h1 className="text-3xl font-bold">Agent-Status Dashboard</h1>
     // Too much content in header
   </div>
 </header>
@@ -766,7 +766,7 @@ Every design decision should serve the goal of making information clearer and th
 
 ### Long-term Vision
 
-Transform Claude-Status into the **premier observability platform** for Claude Code - a dashboard that developers **love** to use and **want** to keep open during their entire coding session.
+Transform Agent-Status into the **premier observability platform** for Claude Code - a dashboard that developers **love** to use and **want** to keep open during their entire coding session.
 
 ---
 

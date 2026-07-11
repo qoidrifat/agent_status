@@ -1,5 +1,5 @@
 /**
- * @claude-status/plugins/registry
+ * @agent-status/plugins/registry
  * Plugin registry functionality
  */
 

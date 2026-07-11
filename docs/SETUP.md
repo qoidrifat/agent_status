@@ -1,6 +1,6 @@
-# Claude-Status Setup Guide
+# Agent-Status Setup Guide
 
-Complete guide for building, installing, and running Claude-Status locally.
+Complete guide for building, installing, and running Agent-Status locally.
 
 ## Prerequisites
 
@@ -22,16 +22,16 @@ npm --version   # Should be v10.0.0 or higher
 
 ```bash
 # Install globally from npm (when published)
-npm install -g claude-status
+npm install -g agent-status
 
 # Install the plugin
-claude-status install
+agent-status install
 
 # Start the service
-claude-status start
+agent-status start
 
 # Open dashboard
-claude-status dashboard
+agent-status dashboard
 ```
 
 ### Method 2: Development Setup (For Contributors)
@@ -40,7 +40,7 @@ claude-status dashboard
 
 ```bash
 git clone https://github.com/qoidrifat/agent-status.git
-cd claude-status
+cd agent-status
 ```
 
 #### 2. Install Dependencies
@@ -60,15 +60,15 @@ npm run build
 ```
 
 This command will:
-- Build `@claude-status/core`
-- Build `@claude-status/storage`
-- Build `@claude-status/monitor`
-- Build `@claude-status/telemetry`
-- Build `@claude-status/plugins`
-- Build `@claude-status/api`
-- Build `@claude-status/cli`
-- Build `@claude-status/dashboard`
-- Build `@claude-status/integrations`
+- Build `@agent-status/core`
+- Build `@agent-status/storage`
+- Build `@agent-status/monitor`
+- Build `@agent-status/telemetry`
+- Build `@agent-status/plugins`
+- Build `@agent-status/api`
+- Build `@agent-status/cli`
+- Build `@agent-status/dashboard`
+- Build `@agent-status/integrations`
 
 #### 4. Run Tests
 
@@ -94,7 +94,7 @@ This will start:
 
 ## Package-Specific Setup
 
-### Core Package (`@claude-status/core`)
+### Core Package (`@agent-status/core`)
 
 ```bash
 cd packages/core
@@ -103,7 +103,7 @@ npm run build
 npm test
 ```
 
-### Storage Package (`@claude-status/storage`)
+### Storage Package (`@agent-status/storage`)
 
 ```bash
 cd packages/storage
@@ -114,7 +114,7 @@ npm run build
 npm run migrate
 ```
 
-### Monitor Package (`@claude-status/monitor`)
+### Monitor Package (`@agent-status/monitor`)
 
 ```bash
 cd packages/monitor
@@ -123,7 +123,7 @@ npm run build
 npm test
 ```
 
-### API Package (`@claude-status/api`)
+### API Package (`@agent-status/api`)
 
 ```bash
 cd packages/api
@@ -135,7 +135,7 @@ npm start
 # Server will run on http://localhost:5678
 ```
 
-### Dashboard Package (`@claude-status/dashboard`)
+### Dashboard Package (`@agent-status/dashboard`)
 
 ```bash
 cd packages/dashboard
@@ -151,7 +151,7 @@ npm run build
 npm start
 ```
 
-### CLI Package (`@claude-status/cli`)
+### CLI Package (`@agent-status/cli`)
 
 ```bash
 cd packages/cli
@@ -162,10 +162,10 @@ npm run build
 npm link
 
 # Now you can use the CLI
-claude-status --help
+agent-status --help
 ```
 
-### Telemetry Package (`@claude-status/telemetry`)
+### Telemetry Package (`@agent-status/telemetry`)
 
 ```bash
 cd packages/telemetry
@@ -174,7 +174,7 @@ npm run build
 npm test
 ```
 
-### Plugins Package (`@claude-status/plugins`)
+### Plugins Package (`@agent-status/plugins`)
 
 ```bash
 cd packages/plugins
@@ -183,7 +183,7 @@ npm run build
 npm test
 ```
 
-### Integrations Package (`@claude-status/integrations`)
+### Integrations Package (`@agent-status/integrations`)
 
 ```bash
 cd packages/integrations
@@ -197,19 +197,19 @@ npm run build
 
 ```bash
 # Linux/macOS
-mkdir -p ~/.claude-status/config
-mkdir -p ~/.claude-status/data
-mkdir -p ~/.claude-status/logs
+mkdir -p ~/.agent-status/config
+mkdir -p ~/.agent-status/data
+mkdir -p ~/.agent-status/logs
 
 # Windows
-mkdir %USERPROFILE%\.claude-status\config
-mkdir %USERPROFILE%\.claude-status\data
-mkdir %USERPROFILE%\.claude-status\logs
+mkdir %USERPROFILE%\.agent-status\config
+mkdir %USERPROFILE%\.agent-status\data
+mkdir %USERPROFILE%\.agent-status\logs
 ```
 
 ### 2. Create Configuration File
 
-Create `~/.claude-status/config/user.json`:
+Create `~/.agent-status/config/user.json`:
 
 ```json
 {
@@ -228,7 +228,7 @@ Create `~/.claude-status/config/user.json`:
     "plugins": true
   },
   "storage": {
-    "path": "~/.claude-status/data",
+    "path": "~/.agent-status/data",
     "retentionDays": 30,
     "maxDatabaseSize": 1073741824
   },
@@ -287,19 +287,19 @@ npm run start:dashboard
 
 ```bash
 # Show health status
-claude-status health
+agent-status health
 
 # Start worker service
-claude-status start
+agent-status start
 
 # Open dashboard
-claude-status dashboard
+agent-status dashboard
 
 # Show logs
-claude-status logs
+agent-status logs
 
 # Run diagnostics
-claude-status diagnose
+agent-status diagnose
 ```
 
 ## Database Setup
@@ -311,7 +311,7 @@ cd packages/storage
 npm run migrate
 ```
 
-This creates the SQLite database at `~/.claude-status/data/claude-status.db`
+This creates the SQLite database at `~/.agent-status/data/agent-status.db`
 
 ### Database Schema
 
@@ -333,7 +333,7 @@ The database includes tables for:
 
 ```bash
 # Copy hooks to Claude Code directory
-claude-status install
+agent-status install
 
 # Or manually
 cp -r hooks/* ~/.claude/hooks/
@@ -346,10 +346,10 @@ Add to Claude Code's MCP configuration:
 ```json
 {
   "mcpServers": {
-    "claude-status": {
+    "agent-status": {
       "command": "node",
       "args": [
-        "/path/to/claude-status/packages/integrations/dist/mcp/index.js"
+        "/path/to/agent-status/packages/integrations/dist/mcp/index.js"
       ]
     }
   }
@@ -368,7 +368,7 @@ If port 5678 or 3000 is already in use:
 
 ```bash
 # Change ports in config
-claude-status config edit
+agent-status config edit
 
 # Or use environment variables
 PORT=5679 npm run start:api
@@ -381,13 +381,13 @@ If you get "database is locked" errors:
 
 ```bash
 # Stop all services
-claude-status stop
+agent-status stop
 
 # Remove lock file
-rm ~/.claude-status/data/claude-status.db-journal
+rm ~/.agent-status/data/agent-status.db-journal
 
 # Restart
-claude-status start
+agent-status start
 ```
 
 ### Build Errors
@@ -412,7 +412,7 @@ If you get permission errors:
 
 ```bash
 # Linux/macOS - fix permissions
-chmod -R 755 ~/.claude-status
+chmod -R 755 ~/.agent-status
 
 # Windows - run as administrator
 ```
@@ -463,7 +463,7 @@ git push origin feature/my-feature
 PORT=5678                    # API server port
 NODE_ENV=development         # Environment (development/production)
 LOG_LEVEL=info              # Log level (debug/info/warn/error)
-DATABASE_PATH=~/.claude-status/data/claude-status.db
+DATABASE_PATH=~/.agent-status/data/agent-status.db
 ```
 
 ### Dashboard
@@ -510,18 +510,18 @@ npm run build
 ```bash
 export NODE_ENV=production
 export PORT=5678
-export DATABASE_PATH=/var/lib/claude-status/data/claude-status.db
+export DATABASE_PATH=/var/lib/agent-status/data/agent-status.db
 ```
 
 ### 3. Start Services
 
 ```bash
 # Using PM2 (recommended)
-pm2 start packages/api/dist/index.js --name claude-status-api
-pm2 start packages/dashboard/.next/standalone/server.js --name claude-status-dashboard
+pm2 start packages/api/dist/index.js --name agent-status-api
+pm2 start packages/dashboard/.next/standalone/server.js --name agent-status-dashboard
 
 # Or using systemd
-sudo systemctl start claude-status
+sudo systemctl start agent-status
 ```
 
 ### 4. Configure Reverse Proxy (Optional)
@@ -531,7 +531,7 @@ Example Nginx configuration:
 ```nginx
 server {
     listen 80;
-    server_name claude-status.local;
+    server_name agent-status.local;
 
     location /api {
         proxy_pass http://localhost:5678;
@@ -558,9 +558,9 @@ server {
 After setup:
 
 1. **Explore the Dashboard**: Open http://localhost:3000
-2. **Run Diagnostics**: `claude-status diagnose`
-3. **Check Health**: `claude-status health`
-4. **View Logs**: `claude-status logs`
+2. **Run Diagnostics**: `agent-status diagnose`
+3. **Check Health**: `agent-status health`
+4. **View Logs**: `agent-status logs`
 5. **Read Documentation**: Check [ARCHITECTURE.md](./ARCHITECTURE.md)
 
 ## Getting Help

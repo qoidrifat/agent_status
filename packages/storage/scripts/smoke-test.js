@@ -3,7 +3,7 @@ import { createStorage, seedDatabase } from '../dist/index.js';
 const storage = createStorage({ dbPath: ':memory:' });
 const { repository, db } = storage;
 
-console.log('=== Smoke Test: @claude-status/storage ===');
+console.log('=== Smoke Test: @agent-status/storage ===');
 
 // 1. Tables
 const tc = db.prepare("SELECT count(*) as c FROM sqlite_master WHERE type='table'").get();

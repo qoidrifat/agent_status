@@ -1,6 +1,6 @@
 /**
- * @claude-status/cli
- * Command-line interface for Claude Status
+ * @agent-status/cli
+ * Command-line interface for Agent Status
  */
 
 export const version = '1.0.0';

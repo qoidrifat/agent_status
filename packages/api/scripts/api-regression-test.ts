@@ -1,6 +1,6 @@
 #!/usr/bin/env npx tsx
 /**
- * @claude-status/api — Regression Test Suite
+ * @agent-status/api — Regression Test Suite
  *
  * Automated API regression tests covering all endpoints.
  * Run against a live API server:
@@ -132,7 +132,7 @@ async function del(path: string) {
 async function main() {
   console.log("");
   console.log("╔══════════════════════════════════════════════════════════╗");
-  console.log("║   Claude Status — API Regression Test Suite            ║");
+  console.log("║   Agent Status — API Regression Test Suite            ║");
   console.log(`║   ${BASE.padEnd(47)}║`);
   console.log("╚══════════════════════════════════════════════════════════╝");
   console.log("");

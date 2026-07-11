@@ -39,8 +39,8 @@ export class MetricsExportPlugin extends BasePlugin {
       name: "Metrics Export Plugin",
       version: "1.0.0",
       description: "Exports metrics to external monitoring systems like Prometheus, StatsD, or InfluxDB",
-      author: "Claude Status Team",
-      homepage: "https://github.com/claude-status/plugins/metrics-export",
+      author: "Agent Status Team",
+      homepage: "https://github.com/agent-status/plugins/metrics-export",
       license: "MIT",
       tags: ["metrics", "monitoring", "export", "prometheus", "statsd"],
     };
@@ -54,7 +54,7 @@ export class MetricsExportPlugin extends BasePlugin {
         includeLabels: true,
         customLabels: {
           environment: "production",
-          service: "claude-status",
+          service: "agent-status",
         },
       },
     };
