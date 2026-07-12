@@ -56,7 +56,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-primary/10">
-              <Cpu className="h-5 w-5 text-accent-primary" />
+              <Cpu aria-hidden="true" className="h-5 w-5 text-accent-primary" />
             </div>
             <span>Model Performance</span>
           </CardTitle>
@@ -70,7 +70,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border border-border-subtle bg-slate-card p-4">
             <div className="mb-1 flex items-center gap-2 text-xs text-text-muted">
-              <Activity className="h-3 w-3" />
+              <Activity aria-hidden="true" className="h-3 w-3" />
               Total Requests
             </div>
             <div className="text-2xl font-bold text-text-primary">
@@ -79,7 +79,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
           </div>
           <div className="rounded-lg border border-border-subtle bg-slate-card p-4">
             <div className="mb-1 flex items-center gap-2 text-xs text-text-muted">
-              <TrendingUp className="h-3 w-3" />
+              <TrendingUp aria-hidden="true" className="h-3 w-3" />
               Avg Success Rate
             </div>
             <div className="text-2xl font-bold text-success">
@@ -93,7 +93,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
           {models.map((model) => (
             <div
               key={model.id}
-              className="group rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-base hover:border-border-muted hover:shadow-md"
+              className="group rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-250 interactive-card hover:shadow-md"
             >
               {/* Model Header */}
               <div className="mb-3 flex items-center justify-between">
@@ -111,11 +111,12 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
                     <Button
                       variant="ghost"
                       size="icon"
-                      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-8 w-8 opacity-0 group-hover:opacity-100 transition-opacity duration-250"
                       onClick={() => onEdit(model)}
                       title="Edit model"
+                      aria-label="Edit model"
                     >
-                      <Edit3 className="h-4 w-4" />
+                      <Edit3 aria-hidden="true" className="h-4 w-4" />
                     </Button>
                   )}
                 </div>
@@ -125,7 +126,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
               <div className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div>
                   <div className="mb-1 flex items-center gap-1 text-xs text-text-muted">
-                    <Zap className="h-3 w-3" />
+                    <Zap aria-hidden="true" className="h-3 w-3" />
                     Latency
                   </div>
                   <div className={cn("text-sm font-semibold", getPerformanceColor(model.avgLatency))}>
@@ -134,7 +135,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
                 </div>
                 <div>
                   <div className="mb-1 flex items-center gap-1 text-xs text-text-muted">
-                    <TrendingUp className="h-3 w-3" />
+                    <TrendingUp aria-hidden="true" className="h-3 w-3" />
                     Success
                   </div>
                   <div className="text-sm font-semibold text-success">
@@ -143,7 +144,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
                 </div>
                 <div>
                   <div className="mb-1 flex items-center gap-1 text-xs text-text-muted">
-                    <Activity className="h-3 w-3" />
+                    <Activity aria-hidden="true" className="h-3 w-3" />
                     Tokens
                   </div>
                   <div className="text-sm font-semibold text-text-primary">
@@ -152,7 +153,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
                 </div>
                 <div>
                   <div className="mb-1 flex items-center gap-1 text-xs text-text-muted">
-                    <DollarSign className="h-3 w-3" />
+                    <DollarSign aria-hidden="true" className="h-3 w-3" />
                     Cost
                   </div>
                   <div className="text-sm font-semibold text-text-primary">
@@ -164,7 +165,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
               {/* Cost Estimation Row */}
               {(model.inputCost !== undefined || model.outputCost !== undefined || model.requestCount > 0) && (
                 <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-lg bg-slate-dark/50 px-3 py-2">
-                  <Coins className="h-3.5 w-3.5 text-text-muted shrink-0" />
+                  <Coins aria-hidden="true" className="h-3.5 w-3.5 text-text-muted shrink-0" />
 
                   {/* Per-token pricing */}
                   {(model.inputCost !== undefined || model.outputCost !== undefined) && (
@@ -208,7 +209,7 @@ export function ModelPerformanceCard({ models, onEdit }: ModelPerformanceCardPro
         {/* Empty State */}
         {models.length === 0 && (
           <div className="empty-state py-12">
-            <Cpu className="empty-state-icon" />
+            <Cpu aria-hidden="true" className="empty-state-icon" />
             <div className="empty-state-title">No model data available</div>
             <div className="empty-state-description">
               Model performance metrics will appear here once monitoring begins

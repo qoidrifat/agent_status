@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Clock, Zap, TrendingDown, Activity } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function LatencyPage() {
   const {
@@ -15,6 +16,7 @@ export default function LatencyPage() {
     selectedTimeRange,
     setLatency,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -62,11 +64,15 @@ export default function LatencyPage() {
   const p95Status = getLatencyStatus(latency?.p95 || 0);
   const p99Status = getLatencyStatus(latency?.p99 || 0);
 
+  const showSkeleton = isLoading && latency === null;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (
+        <>
         {/* Page Header */}
         <div className="mb-5">
           <h1 className="text-h1 mb-2">Latency Monitoring</h1>
@@ -88,7 +94,7 @@ export default function LatencyPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {latency?.avgLatency.toFixed(0) || 0}ms
                 </div>
-                <Clock className="h-8 w-8 text-accent-primary" />
+                <Clock aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -222,7 +228,7 @@ export default function LatencyPage() {
                     .map((provider, idx) => (
                       <div key={`${provider.provider}-${idx}`} className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <Zap className="h-4 w-4 text-success" />
+                          <Zap aria-hidden="true" className="h-4 w-4 text-success" />
                           <span className="text-sm font-medium text-text-primary">
                             {provider.provider}
                           </span>
@@ -233,7 +239,7 @@ export default function LatencyPage() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <Activity className="mb-2 h-8 w-8 text-text-muted" />
+                  <Activity aria-hidden="true" className="mb-2 h-8 w-8 text-text-muted" />
                   <p className="text-sm text-text-muted">No provider data available</p>
                 </div>
               )}
@@ -250,7 +256,7 @@ export default function LatencyPage() {
                   {latency.slowestRequests.slice(0, 5).map((request, idx) => (
                     <div key={`${request.model}-${idx}`} className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <TrendingDown className="h-4 w-4 text-danger" />
+                        <TrendingDown aria-hidden="true" className="h-4 w-4 text-danger" />
                         <span className="text-sm font-medium text-text-primary">
                           {request.model}
                         </span>
@@ -261,13 +267,15 @@ export default function LatencyPage() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-8 text-center">
-                  <Activity className="mb-2 h-8 w-8 text-text-muted" />
+                  <Activity aria-hidden="true" className="mb-2 h-8 w-8 text-text-muted" />
                   <p className="text-sm text-text-muted">No slow requests detected</p>
                 </div>
               )}
             </CardContent>
           </Card>
         </div>
+        </>
+        )}
       </div>
     </div>
   );

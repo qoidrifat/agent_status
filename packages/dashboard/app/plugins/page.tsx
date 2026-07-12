@@ -7,6 +7,7 @@ import { TopBar } from "@/components/layout/top-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Puzzle, Plus, Settings, Power, Download, AlertCircle } from "lucide-react";
 
 interface Plugin {
@@ -21,7 +22,7 @@ interface Plugin {
 }
 
 export default function PluginsPage() {
-  const { setLoading } = useDashboardStore();
+  const { setLoading, isLoading } = useDashboardStore();
   const [plugins, setPlugins] = useState<Plugin[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -64,11 +65,14 @@ export default function PluginsPage() {
     }
   };
 
+  const showSkeleton = isLoading && plugins.length === 0;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -79,11 +83,11 @@ export default function PluginsPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="gap-2">
-              <Download className="h-4 w-4" />
+              <Download aria-hidden="true" className="h-4 w-4" />
               Browse Marketplace
             </Button>
             <Button variant="primary" className="gap-2">
-              <Plus className="h-4 w-4" />
+              <Plus aria-hidden="true" className="h-4 w-4" />
               Install Plugin
             </Button>
           </div>
@@ -102,7 +106,7 @@ export default function PluginsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {plugins.length}
                 </div>
-                <Puzzle className="h-8 w-8 text-accent-primary" />
+                <Puzzle aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -118,7 +122,7 @@ export default function PluginsPage() {
                 <div className="text-3xl font-bold text-success">
                   {activePlugins.length}
                 </div>
-                <Power className="h-8 w-8 text-success" />
+                <Power aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -134,7 +138,7 @@ export default function PluginsPage() {
                 <div className="text-3xl font-bold text-text-muted">
                   {inactivePlugins.length}
                 </div>
-                <Power className="h-8 w-8 text-text-muted" />
+                <Power aria-hidden="true" className="h-8 w-8 text-text-muted" />
               </div>
             </CardContent>
           </Card>
@@ -150,7 +154,7 @@ export default function PluginsPage() {
                 <div className="text-3xl font-bold text-danger">
                   {errorPlugins.length}
                 </div>
-                <AlertCircle className="h-8 w-8 text-danger" />
+                <AlertCircle aria-hidden="true" className="h-8 w-8 text-danger" />
               </div>
             </CardContent>
           </Card>
@@ -170,7 +174,7 @@ export default function PluginsPage() {
                     className="flex items-start gap-4 rounded-md border border-border-subtle bg-slate-dark p-4 hover:border-accent-primary/50"
                   >
                     <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent-primary/10">
-                      <Puzzle className="h-6 w-6 text-accent-primary" />
+                      <Puzzle aria-hidden="true" className="h-6 w-6 text-accent-primary" />
                     </div>
                     <div className="flex-1">
                       <div className="mb-2 flex items-center gap-2">
@@ -188,8 +192,8 @@ export default function PluginsPage() {
                       </div>
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm">
-                        <Settings className="h-4 w-4" />
+                      <Button variant="ghost" size="sm" aria-label="Plugin settings">
+                        <Settings aria-hidden="true" className="h-4 w-4" />
                       </Button>
                       <Button
                         variant={plugin.status === "active" ? "danger" : "success"}
@@ -203,7 +207,7 @@ export default function PluginsPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <Puzzle className="mb-4 h-16 w-16 text-text-muted" />
+                <Puzzle aria-hidden="true" className="mb-4 h-16 w-16 text-text-muted" />
                 <h3 className="mb-2 text-lg font-semibold text-text-primary">
                   No Plugins Installed
                 </h3>
@@ -213,11 +217,11 @@ export default function PluginsPage() {
                 </p>
                 <div className="flex gap-2">
                   <Button variant="primary" className="gap-2">
-                    <Download className="h-4 w-4" />
+                    <Download aria-hidden="true" className="h-4 w-4" />
                     Browse Marketplace
                   </Button>
                   <Button variant="secondary" className="gap-2">
-                    <Plus className="h-4 w-4" />
+                    <Plus aria-hidden="true" className="h-4 w-4" />
                     Install from File
                   </Button>
                 </div>
@@ -225,6 +229,7 @@ export default function PluginsPage() {
             )}
           </CardContent>
         </Card>
+        </>)}
       </div>
     </div>
   );

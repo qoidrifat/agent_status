@@ -41,7 +41,7 @@ export interface ApiBoundaryProps {
 
 function DefaultSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <div className="space-y-4 animate-pulse">
+    <div className="space-y-4 animate-pulse motion-reduce:animate-none">
       {Array.from({ length: count }).map((_, i) => (
         <Card key={i}>
           <CardContent className="p-6">
@@ -63,7 +63,7 @@ function DefaultSkeleton({ count = 3 }: { count?: number }) {
 
 export function SkeletonRow({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 animate-pulse">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 animate-pulse motion-reduce:animate-none">
       {Array.from({ length: count }).map((_, i) => (
         <div key={i} className="glass rounded-xl p-3.5 space-y-3">
           <div className="h-3 w-16 rounded bg-slate-dark" />
@@ -115,7 +115,7 @@ export function ApiBoundary({
           </div>
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="rounded-lg bg-slate-card/90 px-4 py-3 flex items-center gap-3 shadow-lg border border-border-subtle">
-              <Loader2 className="h-5 w-5 animate-spin text-accent-primary" />
+              <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin motion-reduce:animate-none text-accent-primary" />
               <span className="text-sm text-text-secondary">Refreshing...</span>
             </div>
           </div>

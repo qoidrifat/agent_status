@@ -112,9 +112,9 @@ export default function ProviderDetailPage() {
         {/* Back Button */}
         <button
           onClick={() => router.push("/providers")}
-          className="mb-6 flex items-center gap-2 text-sm text-text-muted hover:text-text-primary transition-colors"
+          className="mb-6 flex items-center gap-2 text-sm text-text-muted hover:text-text-primary transition-colors duration-150"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           Back to Providers
         </button>
 
@@ -131,7 +131,7 @@ export default function ProviderDetailPage() {
             {/* Provider Header */}
             <div className="mb-5">
               <div className="flex items-center gap-3 mb-2">
-                <Server className="h-6 w-6 text-info" />
+                <Server aria-hidden="true" className="h-6 w-6 text-info" />
                 <h1 className="text-h1">{provider.name}</h1>
                 {getStatusBadge(provider.status)}
               </div>
@@ -148,7 +148,7 @@ export default function ProviderDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-3">
-                    <Clock className="h-5 w-5 text-accent-primary" />
+                    <Clock aria-hidden="true" className="h-5 w-5 text-accent-primary" />
                     <span className="text-2xl font-bold text-text-primary">
                       {formatDuration(provider.metrics.responseTime[provider.metrics.responseTime.length - 1] || 0)}
                     </span>
@@ -161,7 +161,7 @@ export default function ProviderDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-3">
-                    <TrendingUp className="h-5 w-5 text-success" />
+                    <TrendingUp aria-hidden="true" className="h-5 w-5 text-success" />
                     <span className="text-2xl font-bold text-success">
                       {provider.metrics.uptime[provider.metrics.uptime.length - 1]?.toFixed(1) || "100"}%
                     </span>
@@ -174,7 +174,7 @@ export default function ProviderDetailPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-3">
-                    <AlertTriangle className="h-5 w-5 text-warning" />
+                    <AlertTriangle aria-hidden="true" className="h-5 w-5 text-warning" />
                     <span className="text-2xl font-bold text-text-primary">
                       {provider.metrics.errorRate[provider.metrics.errorRate.length - 1]?.toFixed(1) || "0"}%
                     </span>
@@ -189,7 +189,7 @@ export default function ProviderDetailPage() {
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-primary/10">
-                      <Cpu className="h-4 w-4 text-accent-primary" />
+                      <Cpu aria-hidden="true" className="h-4 w-4 text-accent-primary" />
                     </div>
                     <span>Models ({filteredModels.length}/{models.length})</span>
                   </CardTitle>

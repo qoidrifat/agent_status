@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Coins, TrendingUp, DollarSign, Zap } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { formatCompactNumber } from "@/lib/utils";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function TokensPage() {
   const {
@@ -17,6 +18,7 @@ export default function TokensPage() {
     selectedTimeRange,
     setTokens,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -59,11 +61,15 @@ export default function TokensPage() {
   const outputPercent = totalTokens > 0 ? ((tokens?.outputTokens ?? 0) / totalTokens) * 100 : 50;
   const avgCostPerToken = totalTokens > 0 ? (tokens?.totalCost ?? 0) / totalTokens : 0;
 
+  const showSkeleton = isLoading && tokens === null;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (
+        <>
         {/* Page Header */}
         <div className="mb-5">
           <h1 className="text-h1 mb-2">Token Usage & Cost</h1>
@@ -85,7 +91,7 @@ export default function TokensPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {formatCompactNumber(totalTokens)}
                 </div>
-                <Coins className="h-8 w-8 text-accent-primary" />
+                <Coins aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -101,7 +107,7 @@ export default function TokensPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   ${tokens?.totalCost.toFixed(2) || "0.00"}
                 </div>
-                <DollarSign className="h-8 w-8 text-success" />
+                <DollarSign aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -117,7 +123,7 @@ export default function TokensPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   ${(avgCostPerToken * 1000).toFixed(4)}
                 </div>
-                <Zap className="h-8 w-8 text-warning" />
+                <Zap aria-hidden="true" className="h-8 w-8 text-warning" />
               </div>
             </CardContent>
           </Card>
@@ -217,7 +223,7 @@ export default function TokensPage() {
                     <div className="text-2xl font-bold text-warning">
                       ${tokens ? (tokens.totalCost * 30).toFixed(2) : "0.00"}
                     </div>
-                    <TrendingUp className="h-4 w-4 text-warning" />
+                    <TrendingUp aria-hidden="true" className="h-4 w-4 text-warning" />
                   </div>
                 </div>
               </div>
@@ -235,6 +241,8 @@ export default function TokensPage() {
             avgCostPerRequest={tokens.avgCostPerRequest}
             topModels={tokens.topModels}
           />
+        )}
+        </>
         )}
       </div>
     </div>

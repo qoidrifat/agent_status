@@ -88,7 +88,7 @@ export function HealthScoreCard({
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-primary/10">
-              <Activity className="h-5 w-5 text-accent-primary" />
+              <Activity aria-hidden="true" className="h-5 w-5 text-accent-primary" />
             </div>
             <span>System Health</span>
           </CardTitle>
@@ -102,7 +102,7 @@ export function HealthScoreCard({
         <div className="space-y-4">
           <div className="flex items-end justify-between">
             <div className="flex items-center gap-3">
-              <TrendingUp className={cn("h-5 w-5", getHealthColor(overall))} />
+              <TrendingUp aria-hidden="true" className={cn("h-5 w-5", getHealthColor(overall))} />
               <span className="text-sm font-medium text-text-secondary">
                 Overall Health Score
               </span>
@@ -126,12 +126,12 @@ export function HealthScoreCard({
             return (
               <div
                 key={metric.label}
-                className="group relative overflow-hidden rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-base hover:border-border-muted hover:shadow-md"
+                className="group relative overflow-hidden rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-250 interactive-card hover:shadow-md"
               >
                 <div className="space-y-3">
                   {/* Icon & Label */}
                   <div className="flex items-center justify-between">
-                    <Icon className={cn("h-4 w-4", getHealthColor(metric.score))} />
+                    <Icon aria-hidden="true" className={cn("h-4 w-4", getHealthColor(metric.score))} />
                     <Badge variant={metricStatus.variant} className="text-[10px] px-1.5 py-0">
                       {metricStatus.label}
                     </Badge>
@@ -152,7 +152,7 @@ export function HealthScoreCard({
                 </div>
 
                 {/* Hover Gradient */}
-                <div className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-base group-hover:opacity-100">
+                <div className="absolute inset-0 -z-10 opacity-0 transition-opacity duration-250 group-hover:opacity-100">
                   <div className="gradient-subtle h-full w-full" />
                 </div>
               </div>

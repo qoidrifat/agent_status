@@ -56,6 +56,7 @@ export function SearchInput({
       {/* Search Input */}
       <div className="relative">
         <Search
+          aria-hidden="true"
           className={cn(
             "absolute top-1/2 -translate-y-1/2 text-text-muted",
             iconSize,
@@ -81,12 +82,12 @@ export function SearchInput({
             type="button"
             onClick={() => onChange("")}
             className={cn(
-              "absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center rounded text-text-muted hover:text-text-primary transition-colors",
+              "absolute right-1 top-1/2 -translate-y-1/2 flex items-center justify-center rounded text-text-muted hover:text-text-primary transition-colors duration-150",
               compact ? "h-5 w-5" : "h-6 w-6"
             )}
             aria-label="Clear search"
           >
-            <X className={iconSize} />
+            <X aria-hidden="true" className={iconSize} />
           </button>
         )}
       </div>

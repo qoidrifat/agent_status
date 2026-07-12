@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { TopBar } from "@/components/layout/top-bar";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export default function AlertsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [filter, setFilter] = useState<string>("active");
+  const [loaded, setLoaded] = useState(false);
 
   const fetchData = async () => {
     setIsRefreshing(true);
@@ -34,6 +36,7 @@ export default function AlertsPage() {
       console.error("Failed to fetch alerts:", error);
     } finally {
       setIsRefreshing(false);
+      setLoaded(true);
     }
   };
 
@@ -65,11 +68,14 @@ export default function AlertsPage() {
     }
   };
 
+  const showSkeleton = !loaded;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -80,11 +86,11 @@ export default function AlertsPage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="secondary" className="gap-2">
-              <Settings className="h-4 w-4" />
+              <Settings aria-hidden="true" className="h-4 w-4" />
               Configure Rules
             </Button>
             <Button variant="primary" className="gap-2">
-              <Plus className="h-4 w-4" />
+              <Plus aria-hidden="true" className="h-4 w-4" />
               Create Alert
             </Button>
           </div>
@@ -103,7 +109,7 @@ export default function AlertsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {activeAlerts.length}
                 </div>
-                <Bell className="h-8 w-8 text-danger" />
+                <Bell aria-hidden="true" className="h-8 w-8 text-danger" />
               </div>
             </CardContent>
           </Card>
@@ -119,7 +125,7 @@ export default function AlertsPage() {
                 <div className="text-3xl font-bold text-danger">
                   {criticalAlerts.length}
                 </div>
-                <AlertTriangle className="h-8 w-8 text-danger" />
+                <AlertTriangle aria-hidden="true" className="h-8 w-8 text-danger" />
               </div>
             </CardContent>
           </Card>
@@ -135,7 +141,7 @@ export default function AlertsPage() {
                 <div className="text-3xl font-bold text-warning">
                   {warningAlerts.length}
                 </div>
-                <Clock className="h-8 w-8 text-warning" />
+                <Clock aria-hidden="true" className="h-8 w-8 text-warning" />
               </div>
             </CardContent>
           </Card>
@@ -151,7 +157,7 @@ export default function AlertsPage() {
                 <div className="text-3xl font-bold text-success">
                   {alerts.filter(a => a.status === "resolved").length}
                 </div>
-                <CheckCircle className="h-8 w-8 text-success" />
+                <CheckCircle aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -194,13 +200,13 @@ export default function AlertsPage() {
                     >
                       <div className="mt-1">
                         {alert.severity === "critical" && (
-                          <AlertTriangle className="h-5 w-5 text-danger" />
+                          <AlertTriangle aria-hidden="true" className="h-5 w-5 text-danger" />
                         )}
                         {alert.severity === "warning" && (
-                          <Clock className="h-5 w-5 text-warning" />
+                          <Clock aria-hidden="true" className="h-5 w-5 text-warning" />
                         )}
                         {alert.severity === "info" && (
-                          <Bell className="h-5 w-5 text-info" />
+                          <Bell aria-hidden="true" className="h-5 w-5 text-info" />
                         )}
                       </div>
                       <div className="flex-1">
@@ -241,7 +247,7 @@ export default function AlertsPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <CheckCircle className="mb-4 h-16 w-16 text-success" />
+                <CheckCircle aria-hidden="true" className="mb-4 h-16 w-16 text-success" />
                 <h3 className="mb-2 text-lg font-semibold text-text-primary">
                   All Clear!
                 </h3>
@@ -251,11 +257,11 @@ export default function AlertsPage() {
                 </p>
                 <div className="flex gap-2">
                   <Button variant="primary" className="gap-2">
-                    <Settings className="h-4 w-4" />
+                    <Settings aria-hidden="true" className="h-4 w-4" />
                     Configure Alert Rules
                   </Button>
                   <Button variant="secondary" className="gap-2">
-                    <Plus className="h-4 w-4" />
+                    <Plus aria-hidden="true" className="h-4 w-4" />
                     Create Test Alert
                   </Button>
                 </div>
@@ -263,6 +269,7 @@ export default function AlertsPage() {
             )}
           </CardContent>
         </Card>
+        </>)}
       </div>
     </div>
   );

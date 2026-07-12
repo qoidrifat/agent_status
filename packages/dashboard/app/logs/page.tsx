@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { TopBar } from "@/components/layout/top-bar";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,7 @@ export default function LogsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isStreaming, setIsStreaming] = useState(true);
   const [filter, setFilter] = useState<string>("all");
+  const [loaded, setLoaded] = useState(false);
 
   // Use store logs (fed by WebSocket) as source of truth
   const logs = useDashboardStore((s) => s.logs);
@@ -27,6 +29,7 @@ export default function LogsPage() {
       console.error("Failed to fetch logs:", error);
     } finally {
       setIsRefreshing(false);
+      setLoaded(true);
     }
   };
 
@@ -48,11 +51,14 @@ export default function LogsPage() {
     }
   };
 
+  const showSkeleton = !loaded;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -69,18 +75,18 @@ export default function LogsPage() {
             >
               {isStreaming ? (
                 <>
-                  <Pause className="h-4 w-4" />
+                  <Pause aria-hidden="true" className="h-4 w-4" />
                   Pause Stream
                 </>
               ) : (
                 <>
-                  <Play className="h-4 w-4" />
+                  <Play aria-hidden="true" className="h-4 w-4" />
                   Resume Stream
                 </>
               )}
             </Button>
             <Button variant="secondary" className="gap-2">
-              <Download className="h-4 w-4" />
+              <Download aria-hidden="true" className="h-4 w-4" />
               Export
             </Button>
           </div>
@@ -92,7 +98,7 @@ export default function LogsPage() {
             <CardContent className="pt-6">
               <div className="flex items-center gap-4">
                 <div className="flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-text-muted" />
+                  <Filter aria-hidden="true" className="h-4 w-4 text-text-muted" />
                   <span className="text-sm font-medium text-text-primary">Filter:</span>
                 </div>
                 <div className="flex gap-2">
@@ -108,7 +114,7 @@ export default function LogsPage() {
                   ))}
                 </div>
                 <div className="ml-auto flex items-center gap-2">
-                  <Search className="h-4 w-4 text-text-muted" />
+                  <Search aria-hidden="true" className="h-4 w-4 text-text-muted" />
                   <input
                     type="text"
                     placeholder="Search logs..."
@@ -154,7 +160,7 @@ export default function LogsPage() {
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <FileText className="mb-4 h-16 w-16 text-text-muted" />
+                <FileText aria-hidden="true" className="mb-4 h-16 w-16 text-text-muted" />
                 <h3 className="mb-2 text-lg font-semibold text-text-primary">
                   No Logs Available
                 </h3>
@@ -164,11 +170,11 @@ export default function LogsPage() {
                 </p>
                 <div className="flex gap-2">
                   <Button variant="primary" className="gap-2">
-                    <Play className="h-4 w-4" />
+                    <Play aria-hidden="true" className="h-4 w-4" />
                     Start Monitoring
                   </Button>
                   <Button variant="secondary" className="gap-2">
-                    <FileText className="h-4 w-4" />
+                    <FileText aria-hidden="true" className="h-4 w-4" />
                     View Documentation
                   </Button>
                 </div>
@@ -176,6 +182,7 @@ export default function LogsPage() {
             )}
           </CardContent>
         </Card>
+        </>)}
       </div>
     </div>
   );

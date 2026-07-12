@@ -5,6 +5,7 @@ import { useDashboardStore } from "@/lib/store";
 import { getErrorMetrics } from "@/lib/api";
 import { ErrorMetricsCard } from "@/components/error-metrics-card";
 import { TopBar } from "@/components/layout/top-bar";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, TrendingDown, AlertTriangle, CheckCircle } from "lucide-react";
@@ -16,6 +17,7 @@ export default function ErrorsPage() {
     selectedTimeRange,
     setErrors,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -67,11 +69,14 @@ export default function ErrorsPage() {
   const warningErrors = errors?.topErrors?.filter(e => e.message.toLowerCase().includes('warning')).length || 0;
   const infoErrors = errors?.topErrors?.length || 0;
 
+  const showSkeleton = isLoading && errors === null;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5">
           <h1 className="text-h1 mb-2">Error Monitoring</h1>
@@ -93,7 +98,7 @@ export default function ErrorsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {errors?.totalErrors || 0}
                 </div>
-                <AlertCircle className="h-8 w-8 text-danger" />
+                <AlertCircle aria-hidden="true" className="h-8 w-8 text-danger" />
               </div>
             </CardContent>
           </Card>
@@ -127,7 +132,7 @@ export default function ErrorsPage() {
                 <div className="text-3xl font-bold text-danger">
                   {criticalErrors}
                 </div>
-                <AlertTriangle className="h-8 w-8 text-danger" />
+                <AlertTriangle aria-hidden="true" className="h-8 w-8 text-danger" />
               </div>
             </CardContent>
           </Card>
@@ -143,7 +148,7 @@ export default function ErrorsPage() {
                 <div className="text-3xl font-bold text-success">
                   95%
                 </div>
-                <CheckCircle className="h-8 w-8 text-success" />
+                <CheckCircle aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -224,7 +229,7 @@ export default function ErrorsPage() {
             <CardContent>
               <div className="flex items-center justify-center py-8">
                 <div className="text-center">
-                  <TrendingDown className="mx-auto mb-2 h-12 w-12 text-success" />
+                  <TrendingDown aria-hidden="true" className="mx-auto mb-2 h-12 w-12 text-success" />
                   <p className="text-2xl font-bold text-success">
                     -15%
                   </p>
@@ -241,7 +246,7 @@ export default function ErrorsPage() {
             <CardContent>
               <div className="flex items-center justify-center py-8">
                 <div className="text-center">
-                  <CheckCircle className="mx-auto mb-2 h-12 w-12 text-info" />
+                  <CheckCircle aria-hidden="true" className="mx-auto mb-2 h-12 w-12 text-info" />
                   <p className="text-2xl font-bold text-text-primary">
                     24h
                   </p>
@@ -261,6 +266,7 @@ export default function ErrorsPage() {
             recentErrors={errors.recentErrors}
           />
         )}
+        </>)}
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AddProviderModal } from "@/components/add-provider-modal";
+import { PageSkeleton } from "@/components/page-skeleton";
 import { Server, Plus, TrendingUp, Clock } from "lucide-react";
 
 export default function ProvidersPage() {
@@ -17,6 +18,7 @@ export default function ProvidersPage() {
     selectedTimeRange,
     setProviders,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -58,11 +60,14 @@ export default function ProvidersPage() {
     ? providers.reduce((sum, p) => sum + p.uptime, 0) / providers.length
     : 0;
 
+  const showSkeleton = isLoading && providers.length === 0;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -72,7 +77,7 @@ export default function ProvidersPage() {
             </p>
           </div>
           <Button variant="primary" className="gap-2" onClick={() => setShowAddModal(true)}>
-            <Plus className="h-4 w-4" />
+            <Plus aria-hidden="true" className="h-4 w-4" />
             Add Provider
           </Button>
         </div>
@@ -90,7 +95,7 @@ export default function ProvidersPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {providers.length}
                 </div>
-                <Server className="h-8 w-8 text-info" />
+                <Server aria-hidden="true" className="h-8 w-8 text-info" />
               </div>
             </CardContent>
           </Card>
@@ -106,7 +111,7 @@ export default function ProvidersPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {avgResponseTime.toFixed(0)}ms
                 </div>
-                <Clock className="h-8 w-8 text-accent-primary" />
+                <Clock aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -122,7 +127,7 @@ export default function ProvidersPage() {
                 <div className="text-3xl font-bold text-success">
                   {avgUptime.toFixed(1)}%
                 </div>
-                <TrendingUp className="h-8 w-8 text-success" />
+                <TrendingUp aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -169,6 +174,7 @@ export default function ProvidersPage() {
             void fetchData();
           }}
         />
+        </>)}
       </div>
     </div>
   );

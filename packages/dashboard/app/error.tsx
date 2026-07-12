@@ -19,7 +19,7 @@ export default function Error({
     <div className="flex h-full items-center justify-center p-5">
       <div className="max-w-md text-center">
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-danger/10">
-          <AlertCircle className="h-8 w-8 text-danger" />
+          <AlertCircle aria-hidden="true" className="h-8 w-8 text-danger" />
         </div>
         <h2 className="mb-2 text-2xl font-bold text-text-primary">
           Something went wrong
@@ -33,7 +33,7 @@ export default function Error({
           </p>
         )}
         <Button variant="primary" onClick={reset} className="gap-2">
-          <RotateCcw className="h-4 w-4" />
+          <RotateCcw aria-hidden="true" className="h-4 w-4" />
           Try Again
         </Button>
       </div>

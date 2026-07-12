@@ -32,13 +32,13 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "healthy":
-        return <CheckCircle2 className="h-4 w-4 text-success" />;
+        return <CheckCircle2 aria-hidden="true" className="h-4 w-4 text-success" />;
       case "degraded":
-        return <AlertTriangle className="h-4 w-4 text-warning" />;
+        return <AlertTriangle aria-hidden="true" className="h-4 w-4 text-warning" />;
       case "down":
-        return <XCircle className="h-4 w-4 text-danger" />;
+        return <XCircle aria-hidden="true" className="h-4 w-4 text-danger" />;
       default:
-        return <Server className="h-4 w-4 text-text-muted" />;
+        return <Server aria-hidden="true" className="h-4 w-4 text-text-muted" />;
     }
   };
 
@@ -66,7 +66,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-info/10">
-              <Server className="h-5 w-5 text-info" />
+              <Server aria-hidden="true" className="h-5 w-5 text-info" />
             </div>
             <span>API Providers</span>
           </CardTitle>
@@ -97,7 +97,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
           {providers.map((provider) => (
             <div
               key={provider.id}
-              className="group rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-base hover:border-border-muted hover:shadow-md"
+              className="group rounded-lg border border-border-subtle bg-slate-card p-4 transition-all duration-250 interactive-card hover:shadow-md"
             >
               {/* Provider Header */}
               <div className="mb-3 flex items-center justify-between">
@@ -105,10 +105,10 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
                   {getStatusIcon(provider.status)}
                   <Link
                     href={`/providers/${provider.id}`}
-                    className="font-semibold text-text-primary hover:text-accent-primary transition-colors flex items-center gap-1.5"
+                    className="font-semibold text-text-primary hover:text-accent-primary transition-colors duration-150 flex items-center gap-1.5"
                   >
                     {provider.name}
-                    <ExternalLink className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <ExternalLink aria-hidden="true" className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity duration-250" />
                   </Link>
                 </div>
                 <div className="flex items-center gap-2">
@@ -141,11 +141,12 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity text-text-muted hover:text-danger"
+                          className="h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity duration-250 text-text-muted hover:text-danger"
                           onClick={() => setConfirmingDelete(provider.id)}
                           title="Delete provider"
+                          aria-label="Delete provider"
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 aria-hidden="true" className="h-4 w-4" />
                         </Button>
                       )}
                     </>
@@ -157,7 +158,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
               <div className="mb-3 grid grid-cols-3 gap-4">
                 <div>
                   <div className="mb-1 flex items-center gap-1.5 text-xs text-text-muted">
-                    <Clock className="h-3 w-3" />
+                    <Clock aria-hidden="true" className="h-3 w-3" />
                     Response Time
                   </div>
                   <div className="text-sm font-semibold text-text-primary">
@@ -166,7 +167,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
                 </div>
                 <div>
                   <div className="mb-1 flex items-center gap-1.5 text-xs text-text-muted">
-                    <TrendingUp className="h-3 w-3" />
+                    <TrendingUp aria-hidden="true" className="h-3 w-3" />
                     Uptime
                   </div>
                   <div className="text-sm font-semibold text-text-primary">
@@ -175,7 +176,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
                 </div>
                 <div>
                   <div className="mb-1 flex items-center gap-1.5 text-xs text-text-muted">
-                    <AlertTriangle className="h-3 w-3" />
+                    <AlertTriangle aria-hidden="true" className="h-3 w-3" />
                     Error Rate
                   </div>
                   <div className="text-sm font-semibold text-text-primary">
@@ -199,7 +200,7 @@ export function ProviderStatusCard({ providers, onDelete }: ProviderStatusCardPr
         {/* Empty State */}
         {providers.length === 0 && (
           <div className="empty-state py-12">
-            <Server className="empty-state-icon" />
+            <Server aria-hidden="true" className="empty-state-icon" />
             <div className="empty-state-title">No providers configured</div>
             <div className="empty-state-description">
               Add your first API provider to start monitoring activity

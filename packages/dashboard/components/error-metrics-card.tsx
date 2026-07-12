@@ -57,13 +57,13 @@ export function ErrorMetricsCard({
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
       case "critical":
-        return <XCircle className="h-4 w-4 text-danger" />;
+        return <XCircle aria-hidden="true" className="h-4 w-4 text-danger" />;
       case "high":
-        return <AlertTriangle className="h-4 w-4 text-warning" />;
+        return <AlertTriangle aria-hidden="true" className="h-4 w-4 text-warning" />;
       case "medium":
-        return <AlertCircle className="h-4 w-4 text-info" />;
+        return <AlertCircle aria-hidden="true" className="h-4 w-4 text-info" />;
       default:
-        return <AlertCircle className="h-4 w-4 text-text-muted" />;
+        return <AlertCircle aria-hidden="true" className="h-4 w-4 text-text-muted" />;
     }
   };
 
@@ -86,7 +86,7 @@ export function ErrorMetricsCard({
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-danger/10">
-              <AlertCircle className="h-5 w-5 text-danger" />
+              <AlertCircle aria-hidden="true" className="h-5 w-5 text-danger" />
             </div>
             <span>Error Metrics</span>
           </CardTitle>
@@ -100,7 +100,7 @@ export function ErrorMetricsCard({
         <div className="grid grid-cols-2 gap-4">
           <div className="rounded-lg border border-border-subtle bg-slate-card p-4">
             <div className="mb-2 flex items-center gap-2 text-xs text-text-muted">
-              <AlertCircle className="h-3 w-3" />
+              <AlertCircle aria-hidden="true" className="h-3 w-3" />
               Total Errors
             </div>
             <div className="text-3xl font-bold text-danger">
@@ -109,7 +109,7 @@ export function ErrorMetricsCard({
           </div>
           <div className="rounded-lg border border-border-subtle bg-slate-card p-4">
             <div className="mb-2 flex items-center gap-2 text-xs text-text-muted">
-              <TrendingDown className="h-3 w-3" />
+              <TrendingDown aria-hidden="true" className="h-3 w-3" />
               Error Rate
             </div>
             <div className={cn(
@@ -138,7 +138,7 @@ export function ErrorMetricsCard({
             {topErrors.slice(0, 5).map((error, index) => (
               <div
                 key={`${error.message}-${index}`}
-                className="group rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-base hover:border-border-muted hover:shadow-md"
+                className="group rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-250 interactive-card hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 space-y-1">
@@ -158,11 +158,11 @@ export function ErrorMetricsCard({
                     </div>
                     <div className="flex items-center gap-3 text-xs text-text-muted">
                       <div className="flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" />
+                        <AlertCircle aria-hidden="true" className="h-3 w-3" />
                         <span>{error.count} occurrences</span>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
+                        <Clock aria-hidden="true" className="h-3 w-3" />
                         <span>{formatTimeAgo(error.lastOccurred)}</span>
                       </div>
                     </div>
@@ -191,7 +191,7 @@ export function ErrorMetricsCard({
             {recentErrors.slice(0, 5).map((error, index) => (
               <div
                 key={`${error.timestamp}-${error.message}-${index}`}
-                className="flex items-start gap-3 rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-base hover:border-border-muted"
+                className="flex items-start gap-3 rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-250 interactive-card"
               >
                 {getSeverityIcon(error.severity)}
                 <div className="flex-1 space-y-1">
@@ -202,7 +202,7 @@ export function ErrorMetricsCard({
                     {getSeverityBadge(error.severity)}
                   </div>
                   <div className="flex items-center gap-1 text-xs text-text-muted">
-                    <Clock className="h-3 w-3" />
+                    <Clock aria-hidden="true" className="h-3 w-3" />
                     <span>{formatTimeAgo(error.timestamp)}</span>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export function ErrorMetricsCard({
         {totalErrors === 0 && (
           <div className="empty-state py-12">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-success/10">
-              <AlertCircle className="h-6 w-6 text-success" />
+              <AlertCircle aria-hidden="true" className="h-6 w-6 text-success" />
             </div>
             <div className="empty-state-title">No errors detected</div>
             <div className="empty-state-description">
@@ -233,7 +233,7 @@ export function ErrorMetricsCard({
               : "border-warning/30 bg-warning-bg/10"
           )}>
             <div className="flex items-start gap-3">
-              <AlertTriangle className={cn(
+              <AlertTriangle aria-hidden="true" className={cn(
                 "h-5 w-5 flex-shrink-0",
                 errorRate >= 5 ? "text-danger" : "text-warning"
               )} />

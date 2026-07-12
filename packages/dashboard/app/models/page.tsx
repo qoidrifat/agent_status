@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Cpu, Activity, Zap, DollarSign, Plus } from "lucide-react";
 import { formatCompactNumber } from "@/lib/utils";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function ModelsPage() {
   const {
@@ -19,6 +20,7 @@ export default function ModelsPage() {
     selectedTimeRange,
     setModels,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -63,11 +65,15 @@ export default function ModelsPage() {
     : 0;
   const totalCost = models.reduce((sum, m) => sum + m.cost, 0);
 
+  const showSkeleton = isLoading && models.length === 0;
+
   return (
     <div className="h-full">
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (
+        <>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -77,7 +83,7 @@ export default function ModelsPage() {
             </p>
           </div>
           <Button variant="primary" className="gap-2" onClick={() => setShowAddModal(true)}>
-            <Plus className="h-4 w-4" />
+            <Plus aria-hidden="true" className="h-4 w-4" />
             Add Model
           </Button>
         </div>
@@ -95,7 +101,7 @@ export default function ModelsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {models.length}
                 </div>
-                <Cpu className="h-8 w-8 text-accent-primary" />
+                <Cpu aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -111,7 +117,7 @@ export default function ModelsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {formatCompactNumber(totalRequests)}
                 </div>
-                <Activity className="h-8 w-8 text-info" />
+                <Activity aria-hidden="true" className="h-8 w-8 text-info" />
               </div>
             </CardContent>
           </Card>
@@ -127,7 +133,7 @@ export default function ModelsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {avgLatency.toFixed(0)}ms
                 </div>
-                <Zap className="h-8 w-8 text-warning" />
+                <Zap aria-hidden="true" className="h-8 w-8 text-warning" />
               </div>
             </CardContent>
           </Card>
@@ -143,7 +149,7 @@ export default function ModelsPage() {
                 <div className="text-3xl font-bold text-text-primary">
                   ${totalCost.toFixed(2)}
                 </div>
-                <DollarSign className="h-8 w-8 text-success" />
+                <DollarSign aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -212,6 +218,8 @@ export default function ModelsPage() {
           }}
           model={editModel}
         />
+        </>
+        )}
       </div>
     </div>
   );

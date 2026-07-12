@@ -126,7 +126,7 @@ export function ApiErrorState({
             severity === "default" && "bg-slate-dark"
           )}
         >
-          <Icon className={cn("h-5 w-5", iconColor)} />
+          <Icon aria-hidden="true" className={cn("h-5 w-5", iconColor)} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
@@ -158,7 +158,7 @@ export function ApiErrorState({
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border-subtle bg-slate-card/50 px-3 py-2 text-xs text-text-muted">
           {error.method && (
             <span className="flex items-center gap-1.5">
-              <Server className="h-3 w-3" />
+              <Server aria-hidden="true" className="h-3 w-3" />
               <span className="font-mono font-medium uppercase">{error.method}</span>
             </span>
           )}
@@ -167,24 +167,24 @@ export function ApiErrorState({
           )}
           {isNetworkError && (
             <span className="flex items-center gap-1.5 text-danger">
-              <WifiOff className="h-3 w-3" />
+              <WifiOff aria-hidden="true" className="h-3 w-3" />
               Cannot reach server
             </span>
           )}
           {isServerError && (
             <span className="flex items-center gap-1.5 text-danger">
-              <Server className="h-3 w-3" />
+              <Server aria-hidden="true" className="h-3 w-3" />
               Internal server error
             </span>
           )}
           {isRateLimit && (
             <span className="flex items-center gap-1.5 text-warning">
-              <Clock className="h-3 w-3" />
+              <Clock aria-hidden="true" className="h-3 w-3" />
               Too many requests
             </span>
           )}
           <span className="ml-auto flex items-center gap-1.5 text-text-muted">
-            <Clock className="h-3 w-3" />
+            <Clock aria-hidden="true" className="h-3 w-3" />
             {formatTime(timestamp)}
           </span>
         </div>
@@ -199,7 +199,7 @@ export function ApiErrorState({
             className="gap-1.5"
             onClick={onRetry}
           >
-            <RefreshCw className="h-3.5 w-3.5" />
+            <RefreshCw aria-hidden="true" className="h-3.5 w-3.5" />
             Retry
           </Button>
           {!compact && isNetworkError && (
@@ -216,7 +216,7 @@ export function ApiErrorState({
     return (
       <div
         className={cn(
-          "rounded-lg border p-3 transition-all duration-base",
+          "rounded-lg border p-3 transition-all duration-250",
           severity === "danger" && "border-danger/30 bg-danger-bg/10",
           severity === "warning" && "border-warning/30 bg-warning-bg/10",
           severity === "info" && "border-info/30 bg-info-bg/10",
@@ -232,7 +232,7 @@ export function ApiErrorState({
   return (
     <Card
       className={cn(
-        "border-2 transition-all duration-base",
+        "border-2 transition-all duration-250",
         severity === "danger" && "border-danger/30 bg-danger-bg/5",
         severity === "warning" && "border-warning/30 bg-warning-bg/5",
         severity === "info" && "border-info/30 bg-info-bg/5",
@@ -242,7 +242,7 @@ export function ApiErrorState({
     >
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Icon className={cn("h-5 w-5", iconColor)} />
+          <Icon aria-hidden="true" className={cn("h-5 w-5", iconColor)} />
           <span>API Error</span>
         </CardTitle>
       </CardHeader>

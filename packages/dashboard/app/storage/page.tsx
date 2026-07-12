@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Database, HardDrive, TrendingUp, AlertTriangle, Trash2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function StoragePage() {
   const {
@@ -17,6 +18,7 @@ export default function StoragePage() {
     selectedTimeRange,
     setStorage,
     setLoading,
+    isLoading,
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -64,6 +66,8 @@ export default function StoragePage() {
 
   const status = getUtilizationStatus(utilizationPercent);
 
+  const showSkeleton = isLoading && storage === null;
+
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return "0 B";
     const k = 1024;
@@ -77,6 +81,8 @@ export default function StoragePage() {
       <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
+        {showSkeleton ? <PageSkeleton /> : (
+        <>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -86,7 +92,7 @@ export default function StoragePage() {
             </p>
           </div>
           <Button variant="danger" className="gap-2">
-            <Trash2 className="h-4 w-4" />
+            <Trash2 aria-hidden="true" className="h-4 w-4" />
             Cleanup Old Data
           </Button>
         </div>
@@ -104,7 +110,7 @@ export default function StoragePage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {storage ? formatBytes(storage.totalSize) : "0 B"}
                 </div>
-                <Database className="h-8 w-8 text-accent-primary" />
+                <Database aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
             </CardContent>
           </Card>
@@ -120,7 +126,7 @@ export default function StoragePage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {storage ? formatBytes(storage.usedSize) : "0 B"}
                 </div>
-                <HardDrive className="h-8 w-8 text-info" />
+                <HardDrive aria-hidden="true" className="h-8 w-8 text-info" />
               </div>
             </CardContent>
           </Card>
@@ -154,7 +160,7 @@ export default function StoragePage() {
                 <div className="text-3xl font-bold text-text-primary">
                   {storage?.growthRate ? `${storage.growthRate.toFixed(1)}%` : "5.2%"}
                 </div>
-                <TrendingUp className="h-8 w-8 text-success" />
+                <TrendingUp aria-hidden="true" className="h-8 w-8 text-success" />
               </div>
             </CardContent>
           </Card>
@@ -202,7 +208,7 @@ export default function StoragePage() {
             <Card className="border-warning bg-warning/5">
               <CardHeader>
                 <div className="flex items-center gap-2">
-                  <AlertTriangle className="h-5 w-5 text-warning" />
+                  <AlertTriangle aria-hidden="true" className="h-5 w-5 text-warning" />
                   <CardTitle className="text-warning">Storage Warning</CardTitle>
                 </div>
               </CardHeader>
@@ -236,6 +242,8 @@ export default function StoragePage() {
             errorCount={storage.errorCount}
             growthRate={storage.growthRate}
           />
+        )}
+        </>
         )}
       </div>
     </div>

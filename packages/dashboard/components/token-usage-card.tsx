@@ -47,12 +47,12 @@ export function TokenUsageCard({
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-warning/10">
-              <Coins className="h-5 w-5 text-warning" />
+              <Coins aria-hidden="true" className="h-5 w-5 text-warning" />
             </div>
             <span>Token Usage</span>
           </CardTitle>
           <Badge variant="warning" className="gap-1.5">
-            <DollarSign className="h-3 w-3" />
+            <DollarSign aria-hidden="true" className="h-3 w-3" />
             {formatCost(totalCost)}
           </Badge>
         </div>
@@ -86,7 +86,7 @@ export function TokenUsageCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
-                <Activity className="h-4 w-4 text-info" />
+                <Activity aria-hidden="true" className="h-4 w-4 text-info" />
                 <span className="text-text-secondary">Input Tokens</span>
               </div>
               <span className="font-semibold text-text-primary">
@@ -100,7 +100,7 @@ export function TokenUsageCard({
           <div className="space-y-2">
             <div className="flex items-center justify-between text-sm">
               <div className="flex items-center gap-2">
-                <Zap className="h-4 w-4 text-accent-primary" />
+                <Zap aria-hidden="true" className="h-4 w-4 text-accent-primary" />
                 <span className="text-text-secondary">Output Tokens</span>
               </div>
               <span className="font-semibold text-text-primary">
@@ -121,7 +121,7 @@ export function TokenUsageCard({
             {topModels.map((model, index) => (
               <div
                 key={model.name}
-                className="group rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-base hover:border-border-muted hover:shadow-md"
+                className="group rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-250 interactive-card hover:shadow-md"
               >
                 <div className="mb-2 flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -163,7 +163,7 @@ export function TokenUsageCard({
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-success/10">
-                <TrendingUp className="h-5 w-5 text-success" />
+                <TrendingUp aria-hidden="true" className="h-5 w-5 text-success" />
               </div>
               <div>
                 <div className="text-sm font-medium text-text-primary">
@@ -183,7 +183,7 @@ export function TokenUsageCard({
         {/* Empty State */}
         {topModels.length === 0 && (
           <div className="empty-state py-8">
-            <Coins className="empty-state-icon" />
+            <Coins aria-hidden="true" className="empty-state-icon" />
             <div className="empty-state-title">No token usage data</div>
             <div className="empty-state-description">
               Token usage metrics will appear here once API calls are made

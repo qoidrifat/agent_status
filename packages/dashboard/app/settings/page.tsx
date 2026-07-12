@@ -72,22 +72,22 @@ export default function SettingsPage() {
             </p>
           </div>
           <div className="flex items-center gap-2">
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               className="gap-2"
               onClick={handleReset}
               disabled={!hasChanges}
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw aria-hidden="true" className="h-4 w-4" />
               Reset
             </Button>
-            <Button 
-              variant="primary" 
+            <Button
+              variant="primary"
               className="gap-2"
               onClick={() => { void handleSave(); }}
               disabled={!hasChanges}
             >
-              <Save className="h-4 w-4" />
+              <Save aria-hidden="true" className="h-4 w-4" />
               Save Changes
             </Button>
           </div>
@@ -97,7 +97,7 @@ export default function SettingsPage() {
           <div className="mb-6">
             <Card className="border-warning bg-warning/5">
               <CardContent className="flex items-center gap-2 py-3">
-                <Bell className="h-4 w-4 text-warning" />
+                <Bell aria-hidden="true" className="h-4 w-4 text-warning" />
                 <span className="text-sm text-warning">
                   You have unsaved changes. Click "Save Changes" to apply them.
                 </span>
@@ -111,7 +111,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-accent-primary" />
+                <Globe aria-hidden="true" className="h-5 w-5 text-accent-primary" />
                 <CardTitle>General Settings</CardTitle>
               </div>
             </CardHeader>
@@ -163,7 +163,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Database className="h-5 w-5 text-info" />
+                <Database aria-hidden="true" className="h-5 w-5 text-info" />
                 <CardTitle>Storage Settings</CardTitle>
               </div>
             </CardHeader>
@@ -210,7 +210,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Bell className="h-5 w-5 text-warning" />
+                <Bell aria-hidden="true" className="h-5 w-5 text-warning" />
                 <CardTitle>Notification Settings</CardTitle>
               </div>
             </CardHeader>
@@ -272,7 +272,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Shield className="h-5 w-5 text-success" />
+                <Shield aria-hidden="true" className="h-5 w-5 text-success" />
                 <CardTitle>Security Settings</CardTitle>
               </div>
             </CardHeader>
@@ -315,11 +315,11 @@ export default function SettingsPage() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Key className="h-5 w-5 text-accent-primary" />
+                  <Key aria-hidden="true" className="h-5 w-5 text-accent-primary" />
                   <CardTitle>API Keys</CardTitle>
                 </div>
                 <Button variant="secondary" size="sm" className="gap-2">
-                  <Key className="h-4 w-4" />
+                  <Key aria-hidden="true" className="h-4 w-4" />
                   Generate New Key
                 </Button>
               </div>
@@ -347,7 +347,7 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <div className="flex items-center gap-2">
-                <Palette className="h-5 w-5 text-accent-primary" />
+                <Palette aria-hidden="true" className="h-5 w-5 text-accent-primary" />
                 <CardTitle>Appearance</CardTitle>
               </div>
             </CardHeader>

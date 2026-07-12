@@ -116,7 +116,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
       />
 
       {/* Modal */}
-      <div className="relative w-full max-w-lg rounded-xl border border-border-subtle bg-slate-card shadow-xl animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg rounded-xl border border-border-subtle bg-slate-card shadow-xl animate-in fade-in zoom-in-95 duration-200 motion-reduce:animate-none">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
           <h2 className="text-lg font-semibold text-text-primary">
@@ -124,9 +124,10 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
           </h2>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-slate-dark hover:text-text-primary"
+            aria-label="Close"
+            className="rounded-lg p-1.5 text-text-muted transition-colors duration-150 hover:bg-slate-dark hover:text-text-primary"
           >
-            <X className="h-5 w-5" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
@@ -141,14 +142,14 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
         >
           {error && (
             <div className="flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger-bg/10 p-3 text-sm text-danger">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <AlertCircle aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
           {success && (
             <div className="flex items-center gap-2.5 rounded-lg border border-success/20 bg-success-bg/10 p-3 text-sm text-success">
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <CheckCircle2 aria-hidden="true" className="h-4 w-4 shrink-0" />
               <span>{success}</span>
             </div>
           )}
@@ -160,14 +161,14 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
             </label>
             {loadingTypes ? (
               <div className="flex h-10 items-center gap-2 text-sm text-text-muted">
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin motion-reduce:animate-none" />
                 Loading types...
               </div>
             ) : (
               <select
                 value={selectedType}
                 onChange={(e) => handleTypeChange(e.target.value)}
-                className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary outline-none transition-colors focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
+                className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
               >
                 {providerTypes.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -188,7 +189,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="My Anthropic Key"
-              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
+              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
           </div>
 
@@ -202,7 +203,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
               placeholder="sk-xxxxxxxxxxxx"
-              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
+              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
           </div>
 
@@ -216,7 +217,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
               value={apiUrl}
               onChange={(e) => setApiUrl(e.target.value)}
               placeholder="https://api.anthropic.com"
-              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
+              className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
           </div>
         </form>
@@ -234,7 +235,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
           >
             {loading ? (
               <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" />
                 Adding...
               </>
             ) : (
