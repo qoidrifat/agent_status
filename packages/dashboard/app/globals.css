@@ -30,6 +30,8 @@
     --accent-primary: 94 234 212;
     --accent-hover: 45 212 191;
     --accent-subtle: 20 184 166;
+    --accent-purple: 167 139 250;
+    --accent-blue: 96 165 250;
 
     /* Semantic Colors */
     --success: 16 185 129;
@@ -78,7 +80,7 @@
   }
 
   body {
-    @apply bg-[#060a13] text-text-primary;
+    @apply bg-bg-deep text-text-primary;
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
     font-size: 1rem;
     line-height: 1.5;
@@ -130,8 +132,8 @@
   /* Glass Card */
   .glass {
     background: var(--bg-panel, rgba(14, 22, 40, 0.55));
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.07);
     border-radius: 1rem;
     box-shadow: 0 4px 30px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04) inset;
@@ -153,15 +155,18 @@
   }
 
   .glass:hover {
-    border-color: rgba(255, 255, 255, 0.12);
-    transform: scale(1.02);
+    border-color: transparent;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04) inset, 0 0 30px rgba(94, 234, 212, 0.12);
+    background:
+      linear-gradient(rgba(14, 22, 40, 0.55), rgba(14, 22, 40, 0.55)) padding-box,
+      linear-gradient(135deg, rgba(94, 234, 212, 0.35), rgba(56, 189, 248, 0.15), transparent 60%) border-box;
   }
 
   /* Glass Sidebar */
   .glass-sidebar {
     background: rgba(10, 16, 30, 0.72);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
     border-right: 1px solid rgba(255, 255, 255, 0.07);
   }
 
@@ -176,10 +181,6 @@
   /* Card Variants */
   .card-elevated {
     @apply bg-slate-dark shadow-lg;
-  }
-
-  .card-interactive {
-    @apply transition-all duration-base hover:border-border-muted hover:shadow-md;
   }
 
   /* Status Indicators */
@@ -263,6 +264,23 @@
   .animate-in { @apply animate-fade-in; }
   .animate-out { @apply animate-fade-out; }
 
+  /* Card Hover Glow */
+  .card-hover-glow:hover {
+    border-color: transparent;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3), 0 0 20px rgba(94, 234, 212, 0.1);
+    background:
+      linear-gradient(rgb(24, 34, 49), rgb(24, 34, 49)) padding-box,
+      linear-gradient(135deg, rgba(94, 234, 212, 0.3), rgba(56, 189, 248, 0.12), transparent 60%) border-box;
+  }
+
+  /* Interactive Card — gradient border hover for inner card items */
+  .interactive-card:hover {
+    border-color: transparent;
+    background:
+      linear-gradient(rgb(24, 34, 49), rgb(24, 34, 49)) padding-box,
+      linear-gradient(135deg, rgba(94, 234, 212, 0.22), rgba(56, 189, 248, 0.08), transparent 60%) border-box;
+  }
+
   .glass-subtle {
     @apply bg-slate-card/50 backdrop-blur-sm;
   }
@@ -274,13 +292,54 @@
   .no-print { @apply hidden; }
 }
 
-/* Reduced Motion */
+/* ============================================
+   Reduced Motion — Granular Controls
+   Each animation/transition is handled individually:
+   - Keep opacity-based entrance cues
+   - Remove translate/scale motion
+   - Pause infinite animations
+   ============================================ */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  /* --- Fade-in: Keep opacity fade, remove slide-up --- */
+  @keyframes fade-in {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* --- Slide-in from top/bottom: Keep opacity, remove slide --- */
+  @keyframes slide-in-from-top {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes slide-in-from-bottom {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* --- Pulse animations: Pause at resting state --- */
+  @keyframes pulse-subtle {
+    0%, 100% { opacity: 1; }
+  }
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(0,230,200,0.08); }
+  }
+
+  /* --- Hover effects: Disable scale transforms --- */
+  .glass:hover,
+  .card-hover-glow:hover {
+    transform: none;
+  }
+
+  /* --- Zoom-in (plugin): Keep opacity fade, remove scale --- */
+  @keyframes enter {
+    from {
+      opacity: var(--tw-enter-opacity, 1);
+      transform: none;
+    }
+  }
+
+  /* --- Spinner: Pause rotation --- */
+  @keyframes spin {
+    to { transform: rotate(0deg); }
   }
 }

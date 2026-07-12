@@ -32,8 +32,8 @@ export default function StoragePage() {
         usedSize: storageData.usedSize,
         availableSize: storageData.totalSize - storageData.usedSize,
         utilizationPercent: storageData.totalSize > 0 ? (storageData.usedSize / storageData.totalSize) * 100 : 0,
-        sessionCount: 0,
-        eventCount: storageData.fileCount,
+        sessionCount: storageData.sessionCount || 0,
+        eventCount: storageData.eventCount || 0,
         errorCount: 0,
         growthRate: 0,
       });

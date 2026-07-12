@@ -88,6 +88,10 @@ export interface StorageMetrics {
   fileCount: number;
   cacheSize: number;
   dbSize: number;
+  /** Live count of ingested request rows (drives the "Session Cache" gauge). */
+  sessionCount: number;
+  /** Live count of event rows (drives the "Event Buffer" gauge). */
+  eventCount: number;
   threshold: number;
   alertLevel: 'normal' | 'warning' | 'critical';
   history: { timestamps: string[]; usage: number[] };

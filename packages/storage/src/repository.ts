@@ -42,6 +42,8 @@ interface RequestRow {
 }
 
 const STORAGE_THRESHOLD = 80; // percent
+/** Soft capacity budget the DB size is measured against for the utilization gauge. */
+const STORAGE_CAPACITY_BYTES = 1024 * 1024 * 1024; // 1 GiB
 
 export class Repository {
   constructor(private readonly db: Db) {}
@@ -209,30 +211,43 @@ export class Repository {
   getStorage(range?: string): StorageMetrics {
     const now = Date.now();
     const since = now - rangeToMs(range);
-    const latest = this.db
-      .prepare('SELECT * FROM storage_samples ORDER BY ts DESC LIMIT 1')
-      .get() as
-      | {
-          total_size: number;
-          used_size: number;
-          file_count: number;
-          cache_size: number;
-          db_size: number;
-        }
-      | undefined;
+
+    // Live database size from SQLite page pragmas (reflects real file growth,
+    // recomputed on every call so WebSocket pushes stay in sync with reality).
+    const pragma = (name: string): number => {
+      try {
+        const row = this.db.prepare(`PRAGMA ${name}`).get() as Record<string, number> | undefined;
+        return row ? (Object.values(row)[0] ?? 0) : 0;
+      } catch {
+        return 0;
+      }
+    };
+    const pageCount = pragma('page_count');
+    const pageSize = pragma('page_size');
+    const dbBytes = pageCount * pageSize;
+
+    // Live row counts backing the "Session Cache" and "Event Buffer" gauges.
+    const sessionCount = (this.db.prepare('SELECT COUNT(*) AS n FROM requests').get() as { n: number }).n;
+    const eventCount = (this.db.prepare('SELECT COUNT(*) AS n FROM events').get() as { n: number }).n;
+
+    // Utilization is the real DB size against a soft capacity budget.
+    const total = STORAGE_CAPACITY_BYTES;
+    const used = Math.min(dbBytes, total);
+    const pct = total ? (used / total) * 100 : 0;
+    const alertLevel = pct >= 90 ? 'critical' : pct >= STORAGE_THRESHOLD ? 'warning' : 'normal';
+
     const samples = this.db
       .prepare('SELECT * FROM storage_samples WHERE ts >= ? ORDER BY ts ASC')
       .all(since) as Array<{ ts: number; used_size: number; total_size: number }>;
-    const total = latest?.total_size ?? 0;
-    const used = latest?.used_size ?? 0;
-    const pct = total ? (used / total) * 100 : 0;
-    const alertLevel = pct >= 90 ? 'critical' : pct >= STORAGE_THRESHOLD ? 'warning' : 'normal';
+
     return {
       totalSize: total,
       usedSize: used,
-      fileCount: latest?.file_count ?? 0,
-      cacheSize: latest?.cache_size ?? 0,
-      dbSize: latest?.db_size ?? 0,
+      fileCount: sessionCount,
+      cacheSize: eventCount,
+      dbSize: dbBytes,
+      sessionCount,
+      eventCount,
       threshold: STORAGE_THRESHOLD,
       alertLevel,
       history: {

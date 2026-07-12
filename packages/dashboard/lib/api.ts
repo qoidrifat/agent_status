@@ -270,6 +270,8 @@ export async function getStorageMetrics(timeRange?: string) {
     fileCount: number;
     cacheSize: number;
     dbSize: number;
+    sessionCount: number;
+    eventCount: number;
     threshold: number;
     alertLevel: "normal" | "warning" | "critical";
     history: {

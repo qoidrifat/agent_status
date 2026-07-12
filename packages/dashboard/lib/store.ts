@@ -179,15 +179,25 @@ const initialState = {
 
 // Sidebar state
 export interface SidebarState {
+  /** Desktop rail collapsed (icon-only) state. */
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
   toggle: () => void;
+  /** Mobile off-canvas drawer open state. */
+  mobileOpen: boolean;
+  setMobileOpen: (open: boolean) => void;
+  toggleMobile: () => void;
+  closeMobile: () => void;
 }
 
 export const useSidebarStore = create<SidebarState>((set) => ({
   collapsed: false,
   setCollapsed: (collapsed) => set({ collapsed }),
   toggle: () => set((state) => ({ collapsed: !state.collapsed })),
+  mobileOpen: false,
+  setMobileOpen: (mobileOpen) => set({ mobileOpen }),
+  toggleMobile: () => set((state) => ({ mobileOpen: !state.mobileOpen })),
+  closeMobile: () => set({ mobileOpen: false }),
 }));
 
 export const useDashboardStore = create<DashboardState>((set) => ({

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search, RefreshCw, Download, Bell, Settings, User } from "lucide-react";
+import { Menu, RefreshCw, Bell, Settings, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useDashboardStore, useSidebarStore } from "@/lib/store";
+import { connectionState } from "@/lib/health";
 import { cn } from "@/lib/utils";
 
 interface TopBarProps {
@@ -42,17 +44,30 @@ const routeSections: Record<string, string> = {
 };
 
 export function TopBar({ onRefresh, isRefreshing = false }: TopBarProps) {
-  const [searchOpen, setSearchOpen] = useState(false);
   const pathname = usePathname();
+
+  const wsConnected = useDashboardStore((s) => s.wsConnected);
+  const wsError = useDashboardStore((s) => s.wsError);
+  const alertCount = useDashboardStore((s) => s.errors?.totalErrors ?? 0);
+  const toggleMobile = useSidebarStore((s) => s.toggleMobile);
 
   const section = routeSections[pathname] || "Dashboard";
   const page = routeLabels[pathname] || "Overview";
+  const conn = connectionState(wsConnected, wsError);
+  const connecting = !wsConnected && !wsError;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[rgba(255,255,255,0.07)] bg-[#060a13]/80 backdrop-blur-xl shrink-0">
+    <header className="sticky top-0 z-30 border-b border-border-glass bg-bg-deep/80 backdrop-blur-xl shrink-0">
       <div className="flex h-14 items-center justify-between px-6">
         {/* Left: Breadcrumb / Page Title */}
         <div className="flex items-center gap-3">
+          <button
+            onClick={toggleMobile}
+            aria-label="Open navigation menu"
+            className="lg:hidden rounded-lg p-1.5 -ml-1 text-text-muted transition-colors duration-150 hover:bg-white/5 hover:text-text-primary"
+          >
+            <Menu aria-hidden="true" className="h-5 w-5" />
+          </button>
           <div className="flex items-center">
             <img src="/logo.png" alt="" className="h-5 w-5 rounded object-contain mr-3 opacity-70" />
           </div>
@@ -65,17 +80,17 @@ export function TopBar({ onRefresh, isRefreshing = false }: TopBarProps) {
 
         {/* Right: Actions */}
         <div className="flex items-center gap-1.5">
-          {/* Search */}
-          <button
-            onClick={() => setSearchOpen(!searchOpen)}
-            className="flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.07)] bg-white/[0.04] px-3 py-1.5 text-xs text-text-muted transition-all hover:border-[rgba(255,255,255,0.12)] hover:text-text-primary"
+          {/* Realtime connection status */}
+          <div
+            className={cn(
+              "hidden sm:flex items-center gap-1.5 rounded-lg border border-border-glass bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium",
+              conn.text
+            )}
+            title={wsError ? `WebSocket: ${wsError}` : `Realtime ${conn.label}`}
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Search</span>
-            <kbd className="hidden rounded bg-white/5 px-1.5 py-0.5 text-[10px] font-medium text-text-muted md:inline border border-[rgba(255,255,255,0.07)]">
-              Ctrl+K
-            </kbd>
-          </button>
+            <span className={cn("h-1.5 w-1.5 rounded-full", conn.dot, connecting && "animate-pulse")} />
+            {conn.label}
+          </div>
 
           {/* Refresh */}
           <Button
@@ -86,71 +101,53 @@ export function TopBar({ onRefresh, isRefreshing = false }: TopBarProps) {
             className="gap-1.5 h-8 text-xs"
           >
             <RefreshCw
-              className={cn("h-3.5 w-3.5", isRefreshing && "animate-spin")}
+              aria-hidden="true"
+              className={cn("h-3.5 w-3.5 motion-reduce:animate-none", isRefreshing && "animate-spin")}
             />
             <span className="hidden md:inline">Refresh</span>
           </Button>
 
-          {/* Export */}
-          <Button variant="ghost" size="sm" className="gap-1.5 h-8 text-xs">
-            <Download className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Export</span>
-          </Button>
-
           {/* Divider */}
-          <div className="h-5 w-px bg-[rgba(255,255,255,0.07)] mx-1" />
+          <div className="h-5 w-px bg-border-glass mx-1" />
 
-          {/* Notifications */}
-          <button className="relative rounded-lg p-1.5 text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
-            <Bell className="h-4 w-4" />
-            <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-danger shadow-[0_0_6px_rgba(248,113,113,0.4)]" />
-          </button>
+          {/* Alerts */}
+          <Link
+            href="/alerts"
+            aria-label={alertCount > 0 ? `${alertCount} active alerts` : "Alerts"}
+            className="relative rounded-lg p-1.5 text-text-muted transition-colors duration-150 hover:bg-white/5 hover:text-text-primary"
+          >
+            <Bell aria-hidden="true" className="h-4 w-4" />
+            {alertCount > 0 && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-danger px-1 text-[9px] font-semibold text-white shadow-[0_0_6px_rgba(248,113,113,0.4)]">
+                {alertCount > 9 ? "9+" : alertCount}
+              </span>
+            )}
+          </Link>
 
           {/* Settings */}
-          <button className="rounded-lg p-1.5 text-text-muted transition-colors hover:bg-white/5 hover:text-text-primary">
-            <Settings className="h-4 w-4" />
-          </button>
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            className="rounded-lg p-1.5 text-text-muted transition-colors duration-150 hover:bg-white/5 hover:text-text-primary"
+          >
+            <Settings aria-hidden="true" className="h-4 w-4" />
+          </Link>
 
-          {/* User Menu */}
-          <button className="flex items-center gap-2 rounded-lg border border-[rgba(255,255,255,0.07)] bg-white/[0.04] px-2.5 py-1.5 transition-all hover:border-[rgba(255,255,255,0.12)]">
+          {/* Account */}
+          <Link
+            href="/settings"
+            aria-label="Account settings"
+            className="flex items-center gap-2 rounded-lg border border-border-glass bg-white/[0.04] px-2.5 py-1.5 transition-all duration-250 hover:border-border-glass-strong"
+          >
             <div className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-primary/20">
-              <User className="h-3 w-3 text-accent-primary" />
+              <User aria-hidden="true" className="h-3 w-3 text-accent-primary" />
             </div>
             <span className="hidden text-xs font-medium text-text-primary md:inline">
-              Admin
+              Local
             </span>
-          </button>
+          </Link>
         </div>
       </div>
-
-      {/* Search Modal */}
-      {searchOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-[#060a13]/80 backdrop-blur-sm"
-          onClick={() => setSearchOpen(false)}
-        >
-          <div
-            className="mx-auto mt-20 max-w-2xl rounded-xl border border-[rgba(255,255,255,0.07)] bg-[rgba(14,22,40,0.55)] backdrop-blur-2xl p-4 shadow-glass"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-3 border-b border-[rgba(255,255,255,0.07)] pb-4">
-              <Search className="h-5 w-5 text-text-muted" />
-              <input
-                type="text"
-                placeholder="Search providers, models, errors..."
-                className="flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-muted"
-                autoFocus
-              />
-              <kbd className="rounded bg-white/5 px-2 py-1 text-xs font-medium text-text-muted border border-[rgba(255,255,255,0.07)]">
-                ESC
-              </kbd>
-            </div>
-            <div className="py-4 text-center text-sm text-text-muted">
-              Start typing to search...
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   );
 }
