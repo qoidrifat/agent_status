@@ -1,4 +1,4 @@
-# Agent-Status Implementation Guide
+# Agent Status Implementation Guide
 
 **Project Status:** Design Complete - Ready for Implementation  
 **Date:** June 23, 2026  
@@ -8,7 +8,7 @@
 
 ## 📋 Project Overview
 
-Agent-Status is a production-ready, local-first observability and monitoring platform for Claude Code. This guide provides a roadmap for implementing the complete system based on the comprehensive architecture design.
+**Agent Status** is a production-ready, local-first observability and monitoring platform for AI coding agents. This guide provides a roadmap for implementing the complete system based on the comprehensive architecture design.
 
 ---
 
@@ -35,34 +35,37 @@ Agent-Status is a production-ready, local-first observability and monitoring pla
 ```
 agent-status/
 ├── packages/
-│   ├── core/              ✅ Created with package.json
-│   ├── monitor/           ✅ Created with package.json
-│   ├── api/               ✅ Created with package.json
-│   ├── storage/           ✅ Created with package.json
-│   ├── telemetry/         ✅ Created with package.json
-│   ├── dashboard/         ✅ Created with package.json
-│   ├── cli/               ✅ Created with package.json
-│   ├── integrations/      ✅ Created with package.json
-│   └── plugins/           ✅ Created with package.json
-├── hooks/                 ✅ Created (for Claude Code hooks)
-├── scripts/               ✅ Created (for build scripts)
-├── docs/                  ✅ Created (for documentation)
-├── ARCHITECTURE.md        ✅ Complete (100+ pages)
+│   ├── core/              ✅ Active
+│   ├── monitor/           ✅ Active (stub)
+│   ├── api/               ✅ Active
+│   ├── storage/           ✅ Active
+│   ├── telemetry/         ✅ Active
+│   ├── dashboard/         ✅ Active
+│   ├── cli/               ✅ Active
+│   ├── collector/         ✅ Active
+│   ├── integrations/      ✅ Active
+│   └── plugins/           ✅ Active
+├── scripts/               ✅ Created
+├── docs/                  ✅ Created
+├── .claude-plugin/        ✅ Plugin manifest
+├── .mcp.json              ✅ MCP server config
+├── .github/workflows/     ✅ CI workflow
+├── ARCHITECTURE.md        ✅ Complete
 ├── README.md              ✅ Complete
 ├── CONTRIBUTING.md        ✅ Complete
 ├── LICENSE                ✅ MIT License
-├── package.json           ✅ Root package with workspaces
-├── tsconfig.json          ✅ TypeScript configuration
-├── turbo.json             ✅ Turborepo configuration
-├── .eslintrc.json         ✅ ESLint configuration
-├── .prettierrc.json       ✅ Prettier configuration
+├── package.json           ✅ Root workspace
+├── tsconfig.json          ✅ TypeScript config
+├── turbo.json             ✅ Turborepo pipeline
+├── .eslintrc.json         ✅ ESLint config
+├── .prettierrc.json       ✅ Prettier config
 └── .gitignore             ✅ Git ignore rules
 ```
 
 ### 3. Configuration Files
 
 - ✅ **package.json** - Root package with Turborepo workspaces
-- ✅ **9 Package Manifests** - One for each package with dependencies
+- ✅ **10 Package Manifests** - One for each package with dependencies
 - ✅ **tsconfig.json** - TypeScript strict mode configuration
 - ✅ **turbo.json** - Monorepo build pipeline
 - ✅ **.eslintrc.json** - Linting rules with TypeScript support
@@ -201,7 +204,7 @@ packages/api/src/
 #### Week 4: Dashboard Foundation
 ```typescript
 // Implement in packages/dashboard/
-- Next.js 14 setup with App Router
+- Next.js 16 setup with App Router
 - UI component library (shadcn/ui)
 - Layout and navigation
 - API client
@@ -340,7 +343,7 @@ hooks/
 ```typescript
 // Implement in packages/integrations/mcp/
 - MCP server implementation
-- MCP tools (5 tools)
+- MCP tools (9 tools: health, providers, models, storage, tokens, errors, plugins, diagnose, sync_push)
 - Tool registration
 - Tool testing
 ```
@@ -400,7 +403,7 @@ hooks/
 
 ```bash
 # Check Node.js version
-node --version  # Should be ≥20.0.0
+node --version  # Should be ≥22.5.0 (required for node:sqlite)
 
 # Check npm version
 npm --version   # Should be ≥10.0.0
@@ -459,6 +462,8 @@ integrations → core, api, storage
   ↓
 plugins → core
   ↓
+collector → storage, integrations
+  ↓
 dashboard (standalone Next.js app)
 ```
 
@@ -472,7 +477,8 @@ dashboard (standalone Next.js app)
 6. **cli** - Depends on core, api, storage
 7. **integrations** - Depends on core, api, storage
 8. **plugins** - Depends on core
-9. **dashboard** - Can build independently
+9. **collector** - Depends on storage, integrations
+10. **dashboard** - Standalone Next.js app
 
 ---
 

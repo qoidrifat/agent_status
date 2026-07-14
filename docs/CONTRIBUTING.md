@@ -1,6 +1,6 @@
-# Contributing to Agent-Status
+# Contributing to Agent Status
 
-Thank you for your interest in contributing to Agent-Status! This document provides guidelines and instructions for contributing.
+Thank you for your interest in contributing to **Agent Status**! This document provides guidelines and instructions for contributing.
 
 ## Code of Conduct
 
@@ -16,7 +16,7 @@ By participating in this project, you agree to abide by our Code of Conduct:
 
 ### Prerequisites
 
-- Node.js ≥20.0.0
+- Node.js ≥22.5.0 (required for `node:sqlite` in the storage package)
 - npm ≥10.0.0
 - Git
 - A code editor (VS Code recommended)
@@ -54,7 +54,6 @@ npm run dev
 ### Branch Strategy
 
 - `main` - Production-ready code
-- `develop` - Integration branch for features
 - `feature/*` - New features
 - `fix/*` - Bug fixes
 - `docs/*` - Documentation updates
@@ -111,7 +110,7 @@ test(storage): add unit tests for repository pattern
 1. **Update Your Branch**
 ```bash
 git fetch origin
-git rebase origin/develop
+git rebase origin/main
 ```
 
 2. **Push Your Changes**
@@ -137,18 +136,22 @@ git push origin feature/your-feature-name
 ```
 agent-status/
 ├── packages/
-│   ├── core/          # Domain logic
-│   ├── monitor/       # Monitoring engine
-│   ├── api/           # REST API
-│   ├── storage/       # Data persistence
-│   ├── telemetry/     # Telemetry
-│   ├── dashboard/     # Web UI
-│   ├── cli/           # CLI tools
-│   ├── integrations/  # External integrations
-│   └── plugins/       # Plugin system
-├── hooks/             # Claude Code hooks
-├── scripts/           # Build scripts
-└── docs/              # Documentation
+│   ├── core/              # Domain logic
+│   ├── monitor/           # Monitoring engine
+│   ├── api/               # REST API
+│   ├── storage/           # Data persistence
+│   ├── telemetry/         # Telemetry
+│   ├── dashboard/         # Web UI
+│   ├── cli/               # CLI tools
+│   ├── collector/         # Data collector daemon
+│   ├── integrations/      # MCP server & hooks
+│   └── plugins/           # Plugin system
+├── scripts/               # Build scripts
+├── docs/                  # Documentation
+├── .claude-plugin/        # Claude Code plugin manifest
+├── .mcp.json              # MCP server configuration
+├── turbo.json             # Turborepo pipeline
+└── .github/workflows/     # CI workflows
 ```
 
 ## Coding Standards
@@ -307,7 +310,7 @@ export class ProviderMonitor {
 
 - **Questions**: Open a [Discussion](https://github.com/qoidrifat/agent-status/discussions)
 - **Bugs**: Open an [Issue](https://github.com/qoidrifat/agent-status/issues)
-- **Security**: Email security@agent-status.dev
+- **Security**: [Open a security issue](https://github.com/qoidrifat/agent-status/issues)
 
 ## Recognition
 
