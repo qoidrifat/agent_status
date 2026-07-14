@@ -6,6 +6,7 @@ import {
 } from "recharts";
 import { useDashboardStore } from "@/lib/store";
 import { getHealthScore, getProviders, getModels, getStorageMetrics, getTokenMetrics, getLatencyMetrics, getErrorMetrics } from "@/lib/api";
+import { dedupeModelsByName } from "@/lib/models";
 import { TopBar } from "@/components/layout/top-bar";
 import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import { connectionState } from "@/lib/health";
@@ -207,7 +208,12 @@ export default function DashboardPage() {
   const hasProviders = providers.length > 0;
   const hasModels = models.length > 0;
   // Top 10 models by request count (list scrolls within the card).
-  const topModels = [...models].sort((a, b) => b.requestCount - a.requestCount).slice(0, 10);
+  // Collapse models sharing a display name (same model served by multiple
+  // providers) into one row, then take the top 10 by traffic.
+  const topModels = useMemo(
+    () => dedupeModelsByName(models).sort((a, b) => b.requestCount - a.requestCount).slice(0, 10),
+    [models]
+  );
 
   // Recharts data preparation
   const chartData = useMemo(() => {

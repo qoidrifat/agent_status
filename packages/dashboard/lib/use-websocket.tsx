@@ -256,7 +256,23 @@ function useWebSocketInternal() {
             break;
           case "tokens":
             if (msg.data?.totalTokens !== undefined) {
-              useDashboardStore.getState().setTokens(msg.data);
+              const t = msg.data as Record<string, unknown>;
+              // Backend sends topModels[].model; the store/UI shape uses .name.
+              // Normalize here so the WS path matches the HTTP mapping (otherwise
+              // every model.name is undefined → duplicate React keys).
+              useDashboardStore.getState().setTokens({
+                totalTokens: (t.totalTokens as number) || 0,
+                inputTokens: (t.inputTokens as number) || 0,
+                outputTokens: (t.outputTokens as number) || 0,
+                totalCost: (t.totalCost as number) || 0,
+                avgCostPerRequest: (t.avgCostPerRequest as number) || 0,
+                topModels: ((t.topModels as Array<Record<string, unknown>>) || []).map((m) => ({
+                  name: (m.name as string) ?? (m.model as string) ?? "unknown",
+                  tokens: (m.tokens as number) || 0,
+                  cost: (m.cost as number) || 0,
+                  percentage: (m.percentage as number) || 0,
+                })),
+              });
               setLastUpdated(new Date());
             }
             break;

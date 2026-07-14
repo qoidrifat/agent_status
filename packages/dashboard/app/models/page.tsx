@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useDashboardStore } from "@/lib/store";
 import { getModels } from "@/lib/api";
+import { dedupeModelsByName } from "@/lib/models";
 import { ModelPerformanceCard, type Model } from "@/components/model-performance-card";
 import { EditModelModal } from "@/components/edit-model-modal";
 import { TopBar } from "@/components/layout/top-bar";
@@ -56,14 +57,19 @@ export default function ModelsPage() {
     return () => clearInterval(interval);
   }, [selectedTimeRange]);
 
-  const totalRequests = models.reduce((sum, m) => sum + m.requestCount, 0);
-  const avgLatency = models.length > 0
-    ? models.reduce((sum, m) => sum + m.avgLatency, 0) / models.length
+  // Collapse models sharing a display name (same model across providers) so each
+  // appears once; used for the stats and the list. The skeleton gate below still
+  // keys off the raw store length.
+  const displayModels = useMemo(() => dedupeModelsByName(models), [models]);
+
+  const totalRequests = displayModels.reduce((sum, m) => sum + m.requestCount, 0);
+  const avgLatency = displayModels.length > 0
+    ? displayModels.reduce((sum, m) => sum + m.avgLatency, 0) / displayModels.length
     : 0;
-  const avgSuccessRate = models.length > 0
-    ? models.reduce((sum, m) => sum + m.successRate, 0) / models.length
+  const avgSuccessRate = displayModels.length > 0
+    ? displayModels.reduce((sum, m) => sum + m.successRate, 0) / displayModels.length
     : 0;
-  const totalCost = models.reduce((sum, m) => sum + m.cost, 0);
+  const totalCost = displayModels.reduce((sum, m) => sum + m.cost, 0);
 
   const showSkeleton = isLoading && models.length === 0;
 
@@ -99,7 +105,7 @@ export default function ModelsPage() {
             <CardContent>
               <div className="flex items-center justify-between">
                 <div className="text-3xl font-bold text-text-primary">
-                  {models.length}
+                  {displayModels.length}
                 </div>
                 <Cpu aria-hidden="true" className="h-8 w-8 text-accent-primary" />
               </div>
@@ -176,9 +182,9 @@ export default function ModelsPage() {
                   <div className="text-sm text-text-muted">Active Models</div>
                   <div className="flex items-baseline gap-2">
                     <div className="text-3xl font-bold text-text-primary">
-                      {models.filter(m => m.requestCount > 0).length}
+                      {displayModels.filter(m => m.requestCount > 0).length}
                     </div>
-                    <span className="text-sm text-text-muted">of {models.length}</span>
+                    <span className="text-sm text-text-muted">of {displayModels.length}</span>
                   </div>
                 </div>
                 <div className="space-y-2">
@@ -195,7 +201,7 @@ export default function ModelsPage() {
         </div>
 
         {/* Model List */}
-        <ModelPerformanceCard models={models} onEdit={(model) => {
+        <ModelPerformanceCard models={displayModels} onEdit={(model) => {
           setEditModel(model);
           setShowEditModal(true);
         }} />

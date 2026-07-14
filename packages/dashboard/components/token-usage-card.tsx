@@ -120,7 +120,7 @@ export function TokenUsageCard({
           <div className="space-y-2">
             {topModels.map((model, index) => (
               <div
-                key={model.name}
+                key={`${model.name}-${index}`}
                 className="group rounded-lg border border-border-subtle bg-slate-card p-3 transition-all duration-250 interactive-card hover:shadow-md"
               >
                 <div className="mb-2 flex items-center justify-between">
