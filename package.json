@@ -1,7 +1,7 @@
 {
   "name": "agent-status",
   "version": "1.0.0",
-  "description": "Local observability and monitoring platform for Claude Code",
+  "description": "Local-first observability and monitoring platform for AI coding agents",
   "private": true,
   "type": "module",
   "workspaces": [
