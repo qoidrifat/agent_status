@@ -3,7 +3,7 @@
 > **Local-first observability and monitoring platform for AI coding agents**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Node.js Version](https://img.shields.io/badge/node-%3E%3D20.0.0-brightgreen)](https://nodejs.org/)
+[![Node.js Version](https://img.shields.io/badge/node-%3E%3D22.5.0-brightgreen)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.3-blue)](https://www.typescriptlang.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/qoidrifat/agent-status/pulls)
 
@@ -265,7 +265,7 @@ Claude Code / AI Agent
 
 | Layer | Technology |
 |-------|-----------|
-| **Runtime** | Node.js ≥20.0.0 |
+| **Runtime** | Node.js ≥22.5.0 |
 | **Language** | TypeScript 5.3 (strict mode) |
 | **Database** | SQLite (`node:sqlite`, no native deps) + optional Turso |
 | **API Server** | Express.js + WebSocket (`ws`) |
@@ -384,7 +384,7 @@ Edit `~/.agent-status/config/user.json`:
 
 ### Prerequisites
 
-- **Node.js** ≥20.0.0 ([Download](https://nodejs.org/))
+- **Node.js** ≥22.5.0 ([Download](https://nodejs.org/))
 - **npm** ≥10.0.0 (comes with Node.js)
 - **Git** (for cloning)
 
