@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+# Cancel in-progress runs for the same branch (PR only — not for tags/main).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI: true
+  NODE_ENV: test
+
+jobs:
+  # ── Build & Test ──────────────────────────────────────────────────────────
+  build:
+    name: Build & Test (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['20.x', '22.x']
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build all packages
+        run: npm run build
+
+      - name: Type-check all packages
+        run: npm run typecheck
+
+      - name: Run all tests
+        run: npm test
+
+      - name: Upload test coverage (Node 22.x only)
+        if: matrix.node == '22.x'
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-${{ matrix.node }}
+          path: packages/*/coverage/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ── Lint & Format ─────────────────────────────────────────────────────────
+  lint:
+    name: Lint & Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dependency packages
+        run: npm run build --workspace=packages/core --workspace=packages/storage --if-present
+
+      - name: Lint all packages
+        run: npm run lint
+        continue-on-error: true
+
+      - name: Check formatting
+        run: npx prettier --check "**/*.{ts,tsx,js,jsx,json,md,css,html}" --ignore-unknown
+        continue-on-error: true
+
+  # ── Package-specific Checks ───────────────────────────────────────────────
+  package-api:
+    name: API Regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install & build
+        run: |
+          npm ci
+          npm run build --workspace=packages/core --workspace=packages/storage --workspace=packages/api --if-present
+
+      - name: API regression tests
+        working-directory: packages/api
+        run: npm run test:regression
+        continue-on-error: true
+
+  # ── Dashboard Build ───────────────────────────────────────────────────────
+  dashboard:
+    name: Dashboard Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build dashboard
+        working-directory: packages/dashboard
+        run: npm run build
