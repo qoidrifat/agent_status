@@ -58,7 +58,7 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
       })
       .catch((err) => {
         console.error("Failed to load provider types:", err);
-        setError("Gagal memuat tipe provider");
+        setError("Failed to load provider types");
       })
       .finally(() => setLoadingTypes(false));
   }, [open]);
@@ -73,11 +73,11 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError("Nama provider harus diisi");
+      setError("Provider name is required");
       return;
     }
     if (!apiKey.trim()) {
-      setError("API Key harus diisi");
+      setError("API Key is required");
       return;
     }
 
@@ -91,14 +91,14 @@ export function AddProviderModal({ open, onClose, onSuccess }: AddProviderModalP
         apiKey: apiKey.trim(),
         apiUrl: apiUrl.trim(),
       });
-      setSuccess(`Provider "${name.trim()}" berhasil ditambahkan!`);
+      setSuccess(`Provider "${name.trim()}" added successfully!`);
       successTimeout.current = setTimeout(() => {
         onSuccess();
         onClose();
       }, 1500);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal menambahkan provider"
+        err instanceof Error ? err.message : "Failed to add provider"
       );
     } finally {
       setLoading(false);

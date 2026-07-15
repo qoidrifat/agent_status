@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useDashboardStore } from "@/lib/store";
 import { getTokenMetrics } from "@/lib/api";
 import { TokenUsageCard } from "@/components/token-usage-card";
@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Coins, TrendingUp, DollarSign, Zap } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { formatCompactNumber } from "@/lib/utils";
-import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function TokensPage() {
   const {
@@ -22,55 +21,42 @@ export default function TokensPage() {
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const triggerRefresh = useDashboardStore((s) => s.triggerRefresh);
 
-  const fetchData = async () => {
+  const handleRefresh = () => {
     setIsRefreshing(true);
-    setLoading(true);
-
-    try {
-      const tokensData = await getTokenMetrics(selectedTimeRange);
-      setTokens({
-        totalTokens: tokensData.totalTokens,
-        inputTokens: tokensData.inputTokens,
-        outputTokens: tokensData.outputTokens,
-        totalCost: tokensData.totalCost,
-        avgCostPerRequest: tokensData.avgCostPerRequest,
-        topModels: tokensData.topModels.map(m => ({
-          name: m.model,
-          tokens: m.tokens,
-          cost: m.cost,
-          percentage: m.percentage,
-        })),
-      });
-    } catch (error) {
-      console.error("Failed to fetch tokens:", error);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
+    triggerRefresh();
+    setTimeout(() => setIsRefreshing(false), 2000);
   };
-
-  useEffect(() => {
-    void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
-  }, [selectedTimeRange]);
 
   const totalTokens = tokens?.totalTokens ?? 0;
   const inputPercent = totalTokens > 0 ? ((tokens?.inputTokens ?? 0) / totalTokens) * 100 : 50;
   const outputPercent = totalTokens > 0 ? ((tokens?.outputTokens ?? 0) / totalTokens) * 100 : 50;
   const avgCostPerToken = totalTokens > 0 ? (tokens?.totalCost ?? 0) / totalTokens : 0;
 
-  const showSkeleton = isLoading && tokens === null;
+  // Efficiency Score: output-to-total token ratio tells us how much
+  // generation we get per input prompt. 30%+ output = excellent, <10% = poor.
+  const efficiencyScore = useMemo(() => {
+    if (!tokens || tokens.totalTokens === 0) return null;
+    const outputRatio = tokens.outputTokens / tokens.totalTokens;
+    // Normalize so 30% output = 100%, 15% = 50%, 5% ≈ 17%
+    return Math.round(Math.min(100, (outputRatio / 0.3) * 100));
+  }, [tokens]);
+
+  const efficiencyGrade = useMemo(() => {
+    if (efficiencyScore === null) return { variant: 'default' as const, label: '—' };
+    if (efficiencyScore >= 80) return { variant: 'success' as const, label: 'Excellent' };
+    if (efficiencyScore >= 60) return { variant: 'info' as const, label: 'Good' };
+    if (efficiencyScore >= 40) return { variant: 'warning' as const, label: 'Fair' };
+    return { variant: 'danger' as const, label: 'Poor' };
+  }, [efficiencyScore]);
 
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (
-        <>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5">
           <h1 className="text-h1 mb-2">Token Usage & Cost</h1>
           <p className="text-body text-text-secondary">
@@ -136,10 +122,10 @@ export default function TokensPage() {
             </CardHeader>
             <CardContent>
               <div className="flex items-center justify-between">
-                <div className="text-3xl font-bold text-success">
-                  85%
+                <div className={`text-3xl font-bold ${efficiencyGrade.variant === 'success' ? 'text-success' : efficiencyGrade.variant === 'info' ? 'text-info' : efficiencyGrade.variant === 'warning' ? 'text-warning' : 'text-text-muted'}`}>
+                  {efficiencyScore !== null ? `${efficiencyScore}%` : '—'}
                 </div>
-                <Badge variant="success" dot>Good</Badge>
+                <Badge variant={efficiencyGrade.variant} dot>{efficiencyGrade.label}</Badge>
               </div>
             </CardContent>
           </Card>
@@ -242,9 +228,7 @@ export default function TokensPage() {
             topModels={tokens.topModels}
           />
         )}
-        </>
-        )}
-      </div>
+              </div>
     </div>
   );
 }

@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AddProviderModal } from "@/components/add-provider-modal";
-import { PageSkeleton } from "@/components/page-skeleton";
 import { Server, Plus, TrendingUp, Clock } from "lucide-react";
 
 export default function ProvidersPage() {
@@ -23,32 +22,13 @@ export default function ProvidersPage() {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
+  const triggerRefresh = useDashboardStore((s) => s.triggerRefresh);
 
-  const fetchData = async () => {
+  const handleRefresh = () => {
     setIsRefreshing(true);
-    setLoading(true);
-
-    try {
-      const providersData = await getProviders(selectedTimeRange);
-      setProviders(
-        providersData.map((p) => ({
-          ...p,
-          lastChecked: new Date(p.lastChecked),
-        }))
-      );
-    } catch (error) {
-      console.error("Failed to fetch providers:", error);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
+    triggerRefresh();
+    setTimeout(() => setIsRefreshing(false), 2000);
   };
-
-  useEffect(() => {
-    void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
-  }, [selectedTimeRange]);
 
   const healthyCount = providers.filter((p) => p.status === "healthy").length;
   const degradedCount = providers.filter((p) => p.status === "degraded").length;
@@ -60,15 +40,12 @@ export default function ProvidersPage() {
     ? providers.reduce((sum, p) => sum + p.uptime, 0) / providers.length
     : 0;
 
-  const showSkeleton = isLoading && providers.length === 0;
-
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (<>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h1 className="text-h1 mb-2">API Providers</h1>
@@ -162,7 +139,7 @@ export default function ProvidersPage() {
         <ProviderStatusCard
           providers={providers}
           onDelete={(id) => {
-            void deleteProvider(id).then(() => { void fetchData(); });
+            void deleteProvider(id).then(() => { triggerRefresh(); });
           }}
         />
 
@@ -170,12 +147,9 @@ export default function ProvidersPage() {
         <AddProviderModal
           open={showAddModal}
           onClose={() => setShowAddModal(false)}
-          onSuccess={() => {
-            void fetchData();
-          }}
+          onSuccess={handleRefresh}
         />
-        </>)}
-      </div>
+              </div>
     </div>
   );
 }

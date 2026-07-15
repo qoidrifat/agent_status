@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { Db } from './database.js';
 import { withTransaction } from './database.js';
 import { StorageError } from './errors.js';
-import { avg, bucketIndex, buildBuckets, clamp, percentile, rangeToMs, round } from './util.js';
+import { avg, bucketIndex, buildBuckets, clamp, classifyProbeStatus, percentile, probeClassToStatus, rangeToMs, round } from './util.js';
 import type {
   Alert,
   AppConfig,
@@ -17,6 +17,7 @@ import type {
   ModelDetails,
   ModelSummary,
   Overview,
+  ProbeClass,
   PluginDetails,
   PluginSummary,
   ProviderDetails,
@@ -80,11 +81,18 @@ export class Repository {
       // Prefer real request latency; fall back to health-probe latency so a
       // provider with no traffic yet still reports a live response time.
       const responseTime = pr.length ? avg(pr.map((r) => r.duration_ms)) : this.healthLatency(p.id, since);
+      // Status source depends on what evidence we have:
+      // - with real traffic, the request error rate is authoritative
+      // - with no traffic, fall back to the latest reachability probe's class
+      //   (serving/auth/broken/down) so 403/404 no longer read as healthy.
+      const status = pr.length
+        ? this.deriveStatus(errorRate, p.uptime)
+        : probeClassToStatus(this.latestProbeClass(p.id), round(p.uptime));
       return {
         id: p.id,
         name: p.name,
         type: p.type,
-        status: this.deriveStatus(errorRate, p.uptime),
+        status,
         responseTime,
         uptime: round(p.uptime),
         lastChecked: new Date(p.last_checked).toISOString(),
@@ -809,11 +817,30 @@ export class Repository {
     const total = agg.total || 0;
     const up = agg.up ?? 0;
     const uptime = total > 0 ? round((up / total) * 100) : input.ok ? 100 : 0;
-    const status = this.deriveStatus(0, uptime);
+    // Classify THIS probe by its HTTP status, then fold uptime in. A 403/429
+    // means "up but refused the anonymous probe" → degraded, not healthy; a
+    // 404/5xx or network failure → down. Only 2xx/3xx can be healthy.
+    const cls = classifyProbeStatus(input.ok, input.statusCode ?? null);
+    const status = probeClassToStatus(cls, uptime);
 
     this.db
       .prepare('UPDATE providers SET uptime = ?, status = ?, last_checked = ? WHERE id = ?')
       .run(uptime, status, ts, input.providerId);
+  }
+
+  /**
+   * Class of the most recent reachability probe for a provider. Used to derive
+   * status for providers with no request traffic yet. Defaults to 'down' when
+   * the provider has never been probed.
+   */
+  private latestProbeClass(providerId: string): ProbeClass {
+    const row = this.db
+      .prepare(
+        'SELECT ok, status_code FROM health_checks WHERE provider_id = ? ORDER BY ts DESC LIMIT 1'
+      )
+      .get(providerId) as { ok: number; status_code: number | null } | undefined;
+    if (!row) return 'down';
+    return classifyProbeStatus(row.ok === 1, row.status_code);
   }
 
   /** Average probe latency (ms) over the recent window, per provider id. */

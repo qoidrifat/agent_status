@@ -1,19 +1,18 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useDashboardStore } from "@/lib/store";
-import { getModels } from "@/lib/api";
 import { dedupeModelsByName } from "@/lib/models";
 import { ModelPerformanceCard, type Model } from "@/components/model-performance-card";
 import { EditModelModal } from "@/components/edit-model-modal";
 import { TopBar } from "@/components/layout/top-bar";
 import { AddModelModal } from "@/components/add-model-modal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Cpu, Activity, Zap, DollarSign, Plus } from "lucide-react";
 import { formatCompactNumber } from "@/lib/utils";
-import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function ModelsPage() {
   const {
@@ -28,34 +27,15 @@ export default function ModelsPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [editModel, setEditModel] = useState<Model | null>(null);
   const [showEditModal, setShowEditModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState<"name" | "requests" | "latency" | "cost">("name");
+  const triggerRefresh = useDashboardStore((s) => s.triggerRefresh);
 
-  const fetchData = async () => {
+  const handleRefresh = () => {
     setIsRefreshing(true);
-    setLoading(true);
-
-    try {
-      const modelsData = await getModels(selectedTimeRange);
-      setModels(
-        modelsData.map((m) => ({
-          ...m,
-          successRate: m.requestCount > 0 
-            ? ((m.requestCount - m.errorCount) / m.requestCount) * 100 
-            : 100,
-        }) as Model)
-      );
-    } catch (error) {
-      console.error("Failed to fetch models:", error);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
+    triggerRefresh();
+    setTimeout(() => setIsRefreshing(false), 2000);
   };
-
-  useEffect(() => {
-    void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
-  }, [selectedTimeRange]);
 
   // Collapse models sharing a display name (same model across providers) so each
   // appears once; used for the stats and the list. The skeleton gate below still
@@ -71,16 +51,33 @@ export default function ModelsPage() {
     : 0;
   const totalCost = displayModels.reduce((sum, m) => sum + m.cost, 0);
 
-  const showSkeleton = isLoading && models.length === 0;
+  // Filter + sort display models
+  const filteredModels = useMemo(() => {
+    let list = displayModels;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (m) =>
+          m.name.toLowerCase().includes(q) ||
+          m.provider.toLowerCase().includes(q)
+      );
+    }
+    return [...list].sort((a, b) => {
+      switch (sortBy) {
+        case "requests": return b.requestCount - a.requestCount;
+        case "latency": return b.avgLatency - a.avgLatency;
+        case "cost": return b.cost - a.cost;
+        default: return a.name.localeCompare(b.name);
+      }
+    });
+  }, [displayModels, searchQuery, sortBy]);
 
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (
-        <>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h1 className="text-h1 mb-2">Model Performance</h1>
@@ -200,8 +197,28 @@ export default function ModelsPage() {
           </Card>
         </div>
 
+        {/* Filter Bar */}
+        <div className="mb-6">
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search models..."
+            sortOptions={[
+              { value: "name", label: "Name" },
+              { value: "requests", label: "Requests" },
+              { value: "latency", label: "Latency" },
+              { value: "cost", label: "Cost" },
+            ]}
+            sortValue={sortBy}
+            onSortChange={(val) => setSortBy(val as "name" | "requests" | "latency" | "cost")}
+            sortLabel="Sort by"
+            totalCount={displayModels.length}
+            filteredCount={filteredModels.length}
+          />
+        </div>
+
         {/* Model List */}
-        <ModelPerformanceCard models={displayModels} onEdit={(model) => {
+        <ModelPerformanceCard models={filteredModels} onEdit={(model) => {
           setEditModel(model);
           setShowEditModal(true);
         }} />
@@ -210,23 +227,17 @@ export default function ModelsPage() {
         <AddModelModal
           open={showAddModal}
           onClose={() => setShowAddModal(false)}
-          onSuccess={() => {
-            void fetchData();
-          }}
+          onSuccess={handleRefresh}
         />
 
         {/* Edit Model Modal */}
         <EditModelModal
           open={showEditModal}
           onClose={() => setShowEditModal(false)}
-          onSuccess={() => {
-            void fetchData();
-          }}
+          onSuccess={handleRefresh}
           model={editModel}
         />
-        </>
-        )}
-      </div>
+              </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useCallback, type ReactNode } from "react";
 import { useDashboardStore } from "@/lib/store";
 import {
   getHealthScore,
@@ -9,10 +9,17 @@ import {
   getStorageMetrics,
   getLatencyMetrics,
   getErrorMetrics,
+  getTokenMetrics,
+  getEvents,
+  getLogs,
+  getAlerts,
+  getPlugins,
+  getConfig,
 } from "@/lib/api";
 
 const WS_RECONNECT_DELAY = 3000;
 const HTTP_FALLBACK_INTERVAL = 30000;
+
 /**
  * Build a reliable WebSocket URL from the HTTP API base URL.
  */
@@ -57,111 +64,229 @@ function useWebSocketInternal() {
   const setStorage = useDashboardStore((s) => s.setStorage);
   const setLatency = useDashboardStore((s) => s.setLatency);
   const setErrors = useDashboardStore((s) => s.setErrors);
+  const setTokens = useDashboardStore((s) => s.setTokens);
   const setEvents = useDashboardStore((s) => s.setEvents);
   const setLogs = useDashboardStore((s) => s.setLogs);
   const setLastUpdated = useDashboardStore((s) => s.setLastUpdated);
+  const setLoading = useDashboardStore((s) => s.setLoading);
 
-  const startHttpFallback = () => {
-    stopHttpFallback();
-    httpFallbackTimer.current = setInterval(() => {
-      if (!mountedRef.current) return;
-      const range = useDashboardStore.getState().selectedTimeRange;
-      Promise.all([
+  // Watch refreshSignal — when a page calls triggerRefresh(), re-fetch immediately
+  const refreshSignal = useDashboardStore((s) => s.refreshSignal);
+
+  // ---------------------------------------------------------------------------
+  // Main HTTP fallback — fetches ALL dashboard data the store manages
+  // ---------------------------------------------------------------------------
+  const runHttpFallback = useCallback(async () => {
+    if (!mountedRef.current) return;
+    setLoading(true);
+
+    const range = useDashboardStore.getState().selectedTimeRange;
+
+    try {
+      const [
+        healthData,
+        providersData,
+        modelsData,
+        storageData,
+        latencyData,
+        errorsData,
+        tokensData,
+        eventsData,
+        logsData,
+        alertsData,
+        pluginsData,
+        configData,
+      ] = await Promise.allSettled([
         getHealthScore(),
         getProviders(range),
         getModels(range),
         getStorageMetrics(range),
         getLatencyMetrics(range),
         getErrorMetrics(range),
-      ])
-        .then(([healthData, providersData, modelsData, storageData, latencyData, errorsData]) => {
-          setHealthScore({
-            overall: healthData.overall,
-            providers: healthData.providers,
-            models: healthData.models,
-            storage: healthData.storage,
-            errors: healthData.errors,
-            latency: healthData.latency,
-          });
-          setProviders(
-            providersData.map((p) => ({ ...p, lastChecked: new Date(p.lastChecked) }))
-          );
-          setModels(
-            modelsData.map((m) => ({
-              ...m,
-              successRate:
-                m.requestCount > 0
-                  ? ((m.requestCount - m.errorCount) / m.requestCount) * 100
-                  : 100,
-            }))
-          );
-          setStorage({
-            totalSize: storageData.totalSize,
-            usedSize: storageData.usedSize,
-            availableSize: storageData.totalSize - storageData.usedSize,
-            utilizationPercent:
-              storageData.totalSize > 0
-                ? (storageData.usedSize / storageData.totalSize) * 100
-                : 0,
-            sessionCount: storageData.sessionCount || 0,
-            eventCount: storageData.eventCount || 0,
-            errorCount: 0,
-            growthRate: 0,
-          });
-          setLatency({
-            avgLatency: latencyData.avgLatency,
-            p50: latencyData.p50,
-            p95: latencyData.p95,
-            p99: latencyData.p99,
-            slowestRequests: latencyData.slowestRequests.map((r: Record<string, unknown>) => ({
-              timestamp: new Date(r.timestamp as string),
-              duration: r.duration as number,
-              provider: r.provider as string,
-              model: r.model as string,
-            })),
-            history: latencyData.history
-              ? {
-                  timestamps: latencyData.history.timestamps,
-                  avg: latencyData.history.avg,
-                  p50: latencyData.history.p50,
-                  p95: latencyData.history.p95,
-                  p99: latencyData.history.p99,
-                  requestCount: latencyData.history.requestCount,
-                }
-              : undefined,
-          });
-          setErrors({
-            totalErrors: errorsData.totalErrors,
-            errorRate: errorsData.errorRate,
-            topErrors: errorsData.topErrors.map((e: Record<string, unknown>) => ({
-              message: e.message as string,
-              count: e.count as number,
-              lastOccurred: new Date(e.lastOccurred as string),
-            })),
-            recentErrors: errorsData.recentErrors.map((e: Record<string, unknown>) => ({
-              message: e.message as string,
-              timestamp: new Date(e.timestamp as string),
-              severity: e.severity as "low" | "medium" | "high" | "critical",
-            })),
-            history: errorsData.history
-              ? {
-                  timestamps: errorsData.history.timestamps,
-                  errorCount: errorsData.history.errorCount,
-                  errorRate: errorsData.history.errorRate,
-                }
-              : undefined,
-          });
-          setLastUpdated(new Date());
-        })
-        .catch(() => {});
-    }, HTTP_FALLBACK_INTERVAL);
-  };
+        getTokenMetrics(range),
+        getEvents(200),
+        getLogs("all", 200),
+        getAlerts(),
+        getPlugins(),
+        getConfig(),
+      ]);
+
+      // Health
+      if (healthData.status === "fulfilled") {
+        setHealthScore({
+          overall: healthData.value.overall,
+          providers: healthData.value.providers,
+          models: healthData.value.models,
+          storage: healthData.value.storage,
+          errors: healthData.value.errors,
+          latency: healthData.value.latency,
+        });
+      }
+
+      // Providers
+      if (providersData.status === "fulfilled") {
+        setProviders(
+          providersData.value.map((p) => ({
+            ...p,
+            lastChecked: new Date(p.lastChecked),
+          }))
+        );
+      }
+
+      // Models
+      if (modelsData.status === "fulfilled") {
+        setModels(
+          modelsData.value.map((m) => ({
+            ...m,
+            successRate:
+              m.requestCount > 0
+                ? ((m.requestCount - m.errorCount) / m.requestCount) * 100
+                : 100,
+          }))
+        );
+      }
+
+      // Storage
+      if (storageData.status === "fulfilled") {
+        const sd = storageData.value;
+        setStorage({
+          totalSize: sd.totalSize,
+          usedSize: sd.usedSize,
+          availableSize: sd.totalSize - sd.usedSize,
+          utilizationPercent:
+            sd.totalSize > 0 ? (sd.usedSize / sd.totalSize) * 100 : 0,
+          dbSize: sd.dbSize ?? 0,
+          cacheSize: sd.cacheSize ?? 0,
+          fileCount: sd.fileCount ?? 0,
+          sessionCount: sd.sessionCount || 0,
+          eventCount: sd.eventCount || 0,
+          errorCount: 0,
+          growthRate: 0,
+        });
+      }
+
+      // Latency
+      if (latencyData.status === "fulfilled") {
+        const ld = latencyData.value;
+        setLatency({
+          avgLatency: ld.avgLatency,
+          p50: ld.p50,
+          p95: ld.p95,
+          p99: ld.p99,
+          slowestRequests: ld.slowestRequests.map((r) => ({
+            timestamp: new Date(r.timestamp),
+            duration: r.duration,
+            provider: r.provider,
+            model: r.model,
+          })),
+          history: ld.history
+            ? {
+                timestamps: ld.history.timestamps,
+                avg: ld.history.avg,
+                p50: ld.history.p50,
+                p95: ld.history.p95,
+                p99: ld.history.p99,
+                requestCount: ld.history.requestCount,
+              }
+            : undefined,
+        });
+      }
+
+      // Errors
+      if (errorsData.status === "fulfilled") {
+        const ed = errorsData.value;
+        setErrors({
+          totalErrors: ed.totalErrors,
+          errorRate: ed.errorRate,
+          topErrors: ed.topErrors.map((e) => ({
+            message: e.message,
+            count: e.count,
+            lastOccurred: new Date(e.lastOccurred),
+          })),
+          recentErrors: ed.recentErrors.map((e) => ({
+            message: e.message,
+            timestamp: new Date(e.timestamp),
+            severity: "medium" as const,
+          })),
+          history: ed.history
+            ? {
+                timestamps: ed.history.timestamps,
+                errorCount: ed.history.errorCount,
+                errorRate: ed.history.errorRate,
+              }
+            : undefined,
+        });
+      }
+
+      // Tokens
+      if (tokensData.status === "fulfilled") {
+        const td = tokensData.value;
+        setTokens({
+          totalTokens: td.totalTokens,
+          inputTokens: td.inputTokens,
+          outputTokens: td.outputTokens,
+          totalCost: td.totalCost,
+          avgCostPerRequest: td.avgCostPerRequest,
+          topModels: td.topModels.map((m) => ({
+            name: m.model,
+            tokens: m.tokens,
+            cost: m.cost,
+            percentage: m.percentage,
+          })),
+        });
+      }
+
+      // Events
+      if (eventsData.status === "fulfilled") {
+        setEvents(eventsData.value);
+      }
+
+      // Logs
+      if (logsData.status === "fulfilled") {
+        setLogs(logsData.value);
+      }
+
+      setLastUpdated(new Date());
+    } catch {
+      // individual Promise.allSettled branches handle their own errors
+    } finally {
+      if (mountedRef.current) {
+        setLoading(false);
+      }
+    }
+  }, [
+    setHealthScore,
+    setProviders,
+    setModels,
+    setStorage,
+    setLatency,
+    setErrors,
+    setTokens,
+    setEvents,
+    setLogs,
+    setLastUpdated,
+    setLoading,
+  ]);
+
+  // ---------------------------------------------------------------------------
+  // WebSocket connection
+  // ---------------------------------------------------------------------------
 
   const stopHttpFallback = () => {
     if (httpFallbackTimer.current) {
       clearInterval(httpFallbackTimer.current);
       httpFallbackTimer.current = null;
     }
+  };
+
+  const startHttpFallback = () => {
+    stopHttpFallback();
+    // Fire immediately for initial data
+    runHttpFallback();
+    // Then repeat on interval
+    httpFallbackTimer.current = setInterval(() => {
+      runHttpFallback();
+    }, HTTP_FALLBACK_INTERVAL);
   };
 
   const scheduleReconnect = () => {
@@ -257,10 +382,7 @@ function useWebSocketInternal() {
           case "tokens":
             if (msg.data?.totalTokens !== undefined) {
               const t = msg.data as Record<string, unknown>;
-              // Backend sends topModels[].model; the store/UI shape uses .name.
-              // Normalize here so the WS path matches the HTTP mapping (otherwise
-              // every model.name is undefined → duplicate React keys).
-              useDashboardStore.getState().setTokens({
+              setTokens({
                 totalTokens: (t.totalTokens as number) || 0,
                 inputTokens: (t.inputTokens as number) || 0,
                 outputTokens: (t.outputTokens as number) || 0,
@@ -287,6 +409,9 @@ function useWebSocketInternal() {
                   (s.totalSize as number) > 0
                     ? (((s.usedSize as number) || 0) / (s.totalSize as number)) * 100
                     : 0,
+                dbSize: (s.dbSize as number) ?? 0,
+                cacheSize: (s.cacheSize as number) ?? 0,
+                fileCount: (s.fileCount as number) ?? 0,
                 sessionCount: (s.sessionCount as number) || 0,
                 eventCount: (s.eventCount as number) || 0,
                 errorCount: (s.errorCount as number) || 0,
@@ -413,8 +538,12 @@ function useWebSocketInternal() {
     };
   };
 
+  // ---- Lifecycle: initial connection, teardown ----
   useEffect(() => {
     mountedRef.current = true;
+    // Start HTTP fallback immediately so the dashboard has data
+    startHttpFallback();
+    // Also try WebSocket
     connect();
 
     return () => {
@@ -425,6 +554,13 @@ function useWebSocketInternal() {
       if (heartbeatTimer.current) { clearInterval(heartbeatTimer.current); heartbeatTimer.current = null; }
     };
   // eslint-disable-next-line
-  // ^ Empty deps is intentional: connect() is stable and only runs once
+  // ^ Empty deps is intentional: connect() and runHttpFallback are stable refs
   }, []);
+
+  // ---- Watch refreshSignal — pages call triggerRefresh() to re-fetch ----
+  useEffect(() => {
+    if (refreshSignal > 0) {
+      runHttpFallback();
+    }
+  }, [refreshSignal, runHttpFallback]);
 }

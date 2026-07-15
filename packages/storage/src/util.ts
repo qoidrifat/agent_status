@@ -1,4 +1,4 @@
-import type { TimeRange } from './types.js';
+import type { TimeRange, ProbeClass, ProviderStatus } from './types.js';
 
 export const RANGE_MS: Record<TimeRange, number> = {
   '1h': 60 * 60 * 1000,
@@ -48,4 +48,42 @@ export function bucketIndex(ts: number, start: number, now: number, count = BUCK
   const span = now - start;
   const width = span > 0 ? span / count : 1;
   return Math.min(count - 1, Math.max(0, Math.floor((ts - start) / width)));
+}
+
+/**
+ * Classify a reachability probe from its result. Any HTTP response means the
+ * host is up; we split "up" further by what the status code implies about
+ * whether the provider is actually serving requests.
+ *
+ * See {@link ProbeClass} for the meaning of each bucket.
+ */
+export function classifyProbeStatus(ok: boolean, statusCode: number | null): ProbeClass {
+  if (!ok || statusCode == null) return 'down';
+  if (statusCode >= 200 && statusCode < 400) return 'serving';
+  if (statusCode === 401 || statusCode === 403 || statusCode === 429) return 'auth';
+  // 404 and every 5xx (plus any other 4xx) — answered, but not usefully.
+  return 'broken';
+}
+
+/**
+ * Map a probe class + rolling uptime to a provider status.
+ *
+ * - 'serving' respects uptime (a flapping-but-serving host can still degrade)
+ * - 'auth'    is degraded: reachable and alive, but the anonymous probe was
+ *             refused, so we cannot prove it is actually serving
+ * - 'broken' / 'down' are down
+ */
+export function probeClassToStatus(cls: ProbeClass, uptime: number): ProviderStatus {
+  switch (cls) {
+    case 'serving':
+      if (uptime < 90) return 'down';
+      if (uptime < 99) return 'degraded';
+      return 'healthy';
+    case 'auth':
+      return 'degraded';
+    case 'broken':
+    case 'down':
+    default:
+      return 'down';
+  }
 }

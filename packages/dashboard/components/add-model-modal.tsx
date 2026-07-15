@@ -61,18 +61,18 @@ export function AddModelModal({ open, onClose, onSuccess }: AddModelModalProps) 
       })
       .catch((err) => {
         console.error("Failed to load providers:", err);
-        setError("Gagal memuat daftar provider");
+        setError("Failed to load provider list");
       })
       .finally(() => setLoadingProviders(false));
   }, [open]);
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError("Nama model harus diisi");
+      setError("Model name is required");
       return;
     }
     if (!selectedProvider) {
-      setError("Provider harus dipilih");
+      setError("Provider must be selected");
       return;
     }
 
@@ -89,14 +89,14 @@ export function AddModelModal({ open, onClose, onSuccess }: AddModelModalProps) 
         inputCost: parsedInputCost !== undefined && !isNaN(parsedInputCost) ? parsedInputCost : undefined,
         outputCost: parsedOutputCost !== undefined && !isNaN(parsedOutputCost) ? parsedOutputCost : undefined,
       });
-      setSuccess(`Model "${name.trim()}" berhasil ditambahkan ke provider!`);
+      setSuccess(`Model "${name.trim()}" added to provider successfully!`);
       successTimeout.current = setTimeout(() => {
         onSuccess();
         onClose();
       }, 1500);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal menambahkan model"
+        err instanceof Error ? err.message : "Failed to add model"
       );
     } finally {
       setLoading(false);
@@ -196,7 +196,7 @@ export function AddModelModal({ open, onClose, onSuccess }: AddModelModalProps) 
               className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
             <p className="text-xs text-text-muted">
-              Model ID akan dibuat otomatis dari nama (contoh: <code>anthropic-claude-opus-4-5</code>)
+              Model ID will be auto-generated from the name (e.g. <code>anthropic-claude-opus-4-5</code>)
             </p>
           </div>
 
@@ -215,7 +215,7 @@ export function AddModelModal({ open, onClose, onSuccess }: AddModelModalProps) 
               className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
             <p className="text-xs text-text-muted">
-              Harga per token input. Contoh: Claude Opus 4 = $0.000015
+              Price per input token. Example: Claude Opus 4 = $0.000015
             </p>
           </div>
 
@@ -234,7 +234,7 @@ export function AddModelModal({ open, onClose, onSuccess }: AddModelModalProps) 
               className="w-full rounded-lg border border-border-subtle bg-slate-dark px-3 py-2.5 text-sm text-text-primary placeholder:text-text-muted outline-none transition-colors duration-150 focus:border-accent-primary focus:ring-1 focus:ring-accent-primary"
             />
             <p className="text-xs text-text-muted">
-              Harga per token output. Contoh: Claude Opus 4 = $0.000075
+              Price per output token. Example: Claude Opus 4 = $0.000075
             </p>
           </div>
         </form>

@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TopBar } from "@/components/layout/top-bar";
-import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Bell, Plus, Settings, AlertTriangle, CheckCircle, Clock } from "lucide-react";
@@ -25,7 +25,8 @@ export default function AlertsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [filter, setFilter] = useState<string>("active");
-  const [loaded, setLoaded] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
 
   const fetchData = async () => {
     setIsRefreshing(true);
@@ -36,19 +37,35 @@ export default function AlertsPage() {
       console.error("Failed to fetch alerts:", error);
     } finally {
       setIsRefreshing(false);
-      setLoaded(true);
+
     }
   };
 
   useEffect(() => {
     void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
   }, [filter]);
 
   const activeAlerts = alerts.filter(a => a.status === "active");
   const criticalAlerts = activeAlerts.filter(a => a.severity === "critical");
   const warningAlerts = activeAlerts.filter(a => a.severity === "warning");
+
+  // Filter alerts by status and search
+  const filteredAlerts = useMemo(() => {
+    let list = alerts;
+    if (filter !== "all") {
+      list = list.filter((a) => a.status === filter);
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.description.toLowerCase().includes(q) ||
+          a.source.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [alerts, filter, searchQuery]);
 
   const getSeverityBadgeVariant = (severity: string) => {
     switch (severity) {
@@ -68,14 +85,11 @@ export default function AlertsPage() {
     }
   };
 
-  const showSkeleton = !loaded;
-
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={() => { setIsRefreshing(true); void fetchData(); setTimeout(() => setIsRefreshing(false), 2000); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -163,24 +177,23 @@ export default function AlertsPage() {
           </Card>
         </div>
 
-        {/* Filter Tabs */}
+        {/* Filter Bar */}
         <div className="mb-6">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex gap-2">
-                {["active", "acknowledged", "resolved", "all"].map((status) => (
-                  <Button
-                    key={status}
-                    variant={filter === status ? "primary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilter(status)}
-                  >
-                    {status.charAt(0).toUpperCase() + status.slice(1)}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search alerts..."
+            filters={[
+              { label: 'Active', value: 'active' },
+              { label: 'Acknowledged', value: 'acknowledged' },
+              { label: 'Resolved', value: 'resolved' },
+              { label: 'All', value: 'all' },
+            ]}
+            activeFilter={filter}
+            onFilterChange={setFilter}
+            totalCount={alerts.length}
+            filteredCount={filteredAlerts.length}
+          />
         </div>
 
         {/* Alert List */}
@@ -188,12 +201,9 @@ export default function AlertsPage() {
           <CardHeader>
             <CardTitle>Alerts</CardTitle>
           </CardHeader>
-          <CardContent>
-            {alerts.length > 0 ? (
+          <CardContent>              {alerts.length > 0 ? (
               <div className="space-y-3">
-                {alerts
-                  .filter(alert => filter === "all" || alert.status === filter)
-                  .map((alert) => (
+                {filteredAlerts.map((alert) => (
                     <div
                       key={alert.id}
                       className="flex items-start gap-4 rounded-md border border-border-subtle bg-slate-dark p-4 hover:border-accent-primary/50"
@@ -269,8 +279,7 @@ export default function AlertsPage() {
             )}
           </CardContent>
         </Card>
-        </>)}
-      </div>
+              </div>
     </div>
   );
 }

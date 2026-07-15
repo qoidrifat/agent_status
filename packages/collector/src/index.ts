@@ -12,6 +12,7 @@
 import { createStorage, purgeSeedData } from '@agent-status/storage';
 import { startTranscriptWatcher, defaultProjectsDir } from './transcript-watcher.js';
 import { startProviderProber } from './provider-prober.js';
+import { startModelSyncer } from './model-syncer.js';
 
 const API_URL = process.env.AGENT_STATUS_API_URL || 'http://localhost:3001';
 const INGEST_URL = `${API_URL}/api/ingest`;
@@ -138,13 +139,29 @@ async function startDaemon(backfill: boolean): Promise<void> {
   console.log(`[collector] Probing provider health every ${healthIntervalMs}ms`);
   const stopProber = startProviderProber({
     apiUrl: API_URL,
+    db: storage.db,
     intervalMs: healthIntervalMs,
-    onProbe: ({ name, ok, latencyMs, statusCode }) => {
-      const state = ok ? `up ${latencyMs}ms (HTTP ${statusCode})` : 'DOWN';
-      console.log(`[collector] ⚕ ${name}: ${state}`);
+    onProbe: ({ name, ok, latencyMs, statusCode, statusClass }) => {
+      const emoji =
+        statusClass === 'serving' ? '✅' :
+        statusClass === 'auth' ? '🔑' :
+        statusClass === 'broken' ? '⚠️' :
+        '❌';
+      const state = ok
+        ? `up ${latencyMs}ms (HTTP ${statusCode}) [${statusClass}]`
+        : 'DOWN';
+      console.log(`[collector] ${emoji} ${name}: ${state}`);
     },
     onError: (msg) => console.error(`[collector] ${msg}`),
   });
+
+  // Model syncer: auto-discover models from provider APIs every hour.
+  const modelSyncIntervalMs = Number(process.env.AGENT_STATUS_MODEL_SYNC_MS) || 3_600_000;
+  const stopModelSyncer = startModelSyncer(storage.db, repo, {
+    intervalMs: modelSyncIntervalMs,
+    onLog: (msg) => console.log(msg),
+  });
+  console.log(`[collector] Model sync every ${(modelSyncIntervalMs / 60000).toFixed(0)}min`);
 
   // Heartbeat every 5 minutes (liveness marker in the logs table).
   const heartbeat = () => {
@@ -157,6 +174,7 @@ async function startDaemon(backfill: boolean): Promise<void> {
     console.log('\n[collector] Shutting down...');
     stopWatcher();
     stopProber();
+    stopModelSyncer();
     clearInterval(heartbeatTimer);
     storage.close();
     process.exit(0);

@@ -27,6 +27,12 @@ export interface StorageMetrics {
   usedSize: number;
   availableSize: number;
   utilizationPercent: number;
+  /** Size of the database file (bytes) — directly from the storage backend. */
+  dbSize: number;
+  /** Cache size (bytes) — directly from the storage backend. */
+  cacheSize: number;
+  /** Number of stored files. */
+  fileCount: number;
   sessionCount: number;
   eventCount: number;
   errorCount: number;
@@ -138,6 +144,9 @@ export interface DashboardState {
   wsConnected: boolean;
   wsError: string | null;
 
+  // Refresh signal — increment to trigger a full data refresh in WebSocketProvider
+  refreshSignal: number;
+
   // Actions
   setProviders: (providers: Provider[]) => void;
   setModels: (models: Model[]) => void;
@@ -155,6 +164,7 @@ export interface DashboardState {
   setRefreshInterval: (interval: number) => void;
   setWsConnected: (connected: boolean) => void;
   setWsError: (error: string | null) => void;
+  triggerRefresh: () => void;
   reset: () => void;
 }
 
@@ -175,6 +185,7 @@ const initialState = {
   refreshInterval: 30000, // 30 seconds
   wsConnected: false,
   wsError: null,
+  refreshSignal: 0,
 };
 
 // Sidebar state
@@ -219,5 +230,6 @@ export const useDashboardStore = create<DashboardState>((set) => ({
   setRefreshInterval: (refreshInterval) => set({ refreshInterval }),
   setWsConnected: (wsConnected) => set({ wsConnected }),
   setWsError: (wsError) => set({ wsError }),
+  triggerRefresh: () => set((s) => ({ refreshSignal: s.refreshSignal + 1 })),
   reset: () => set(initialState),
 }));

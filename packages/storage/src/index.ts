@@ -18,6 +18,7 @@ export {
 } from './turso.js';
 export type { TursoClient, TursoConfig, TursoHealth } from './turso.js';
 export { getDatabaseStatus } from './health.js';
+export { classifyProbeStatus, probeClassToStatus } from './util.js';
 export { StorageError } from './errors.js';
 export type { StorageErrorCode } from './errors.js';
 export * from './types.js';

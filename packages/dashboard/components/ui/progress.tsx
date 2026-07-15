@@ -29,7 +29,8 @@ const Progress = React.forwardRef<
     if (value >= 90) return "bg-success";
     if (value >= 70) return "bg-info";
     if (value >= 50) return "bg-warning";
-    return "bg-danger";
+    if (value > 0) return "bg-text-muted";
+    return "bg-transparent";
   };
 
   return (

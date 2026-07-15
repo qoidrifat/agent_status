@@ -8,8 +8,8 @@ import { useDashboardStore } from "@/lib/store";
 import { getHealthScore, getProviders, getModels, getStorageMetrics, getTokenMetrics, getLatencyMetrics, getErrorMetrics } from "@/lib/api";
 import { dedupeModelsByName } from "@/lib/models";
 import { TopBar } from "@/components/layout/top-bar";
-import { DashboardSkeleton } from "@/components/dashboard-skeleton";
 import { connectionState } from "@/lib/health";
+import { version as appVersion } from '../package.json';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 /** Isolated clock component — 1s tick doesn't re-render the entire dashboard. */
@@ -103,93 +103,13 @@ export default function DashboardPage() {
   const setLastUpdated = useDashboardStore((s) => s.setLastUpdated);
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const triggerRefresh = useDashboardStore((s) => s.triggerRefresh);
 
-  const fetchData = useCallback(async () => {
+  const handleRefresh = useCallback(() => {
     setIsRefreshing(true);
-    setLoading(true);
-    try {
-      const [healthData, providersData, modelsData, storageData, tokensData, latencyData, errorsData] =
-        await Promise.all([
-          getHealthScore(),
-          getProviders(selectedTimeRange),
-          getModels(selectedTimeRange),
-          getStorageMetrics(selectedTimeRange),
-          getTokenMetrics(selectedTimeRange),
-          getLatencyMetrics(selectedTimeRange),
-          getErrorMetrics(selectedTimeRange),
-        ]);
-
-      setHealthScore({
-        overall: healthData.overall, providers: healthData.providers,
-        models: healthData.models, storage: healthData.storage,
-        errors: healthData.errors, latency: healthData.latency,
-      });
-      setProviders(providersData.map((p) => ({ ...p, lastChecked: new Date(p.lastChecked) })));
-      setModels(modelsData.map((m) => ({
-        ...m,
-        successRate: m.requestCount > 0 ? ((m.requestCount - m.errorCount) / m.requestCount) * 100 : 100,
-      })));
-      setStorage({
-        totalSize: storageData.totalSize, usedSize: storageData.usedSize,
-        availableSize: storageData.totalSize - storageData.usedSize,
-        utilizationPercent: storageData.totalSize > 0 ? (storageData.usedSize / storageData.totalSize) * 100 : 0,
-        sessionCount: storageData.sessionCount || 0, eventCount: storageData.eventCount || 0,
-        errorCount: 0, growthRate: 0,
-      });
-      setTokens({
-        totalTokens: tokensData.totalTokens, inputTokens: tokensData.inputTokens,
-        outputTokens: tokensData.outputTokens, totalCost: tokensData.totalCost,
-        avgCostPerRequest: tokensData.avgCostPerRequest,
-        topModels: tokensData.topModels.map((m) => ({ name: m.model, tokens: m.tokens, cost: m.cost, percentage: m.percentage })),
-      });
-      setLatency({
-        avgLatency: latencyData.avgLatency,
-        p50: latencyData.p50,
-        p95: latencyData.p95,
-        p99: latencyData.p99,
-        slowestRequests: latencyData.slowestRequests.map((r: Record<string, unknown>) => ({
-          timestamp: new Date(r.timestamp as string),
-          duration: r.duration as number,
-          provider: r.provider as string,
-          model: r.model as string,
-        })),
-        history: latencyData.history
-          ? {
-              timestamps: latencyData.history.timestamps,
-              avg: latencyData.history.avg,
-              p50: latencyData.history.p50,
-              p95: latencyData.history.p95,
-              p99: latencyData.history.p99,
-              requestCount: latencyData.history.requestCount,
-            }
-          : undefined,
-      });
-      setErrors({
-        totalErrors: errorsData.totalErrors, errorRate: errorsData.errorRate,
-        topErrors: errorsData.topErrors.map((e) => ({ message: e.message, count: e.count, lastOccurred: new Date(e.lastOccurred) })),
-        recentErrors: errorsData.recentErrors.map((e) => ({ message: e.message, timestamp: new Date(e.timestamp), severity: "medium" as const })),
-        history: errorsData.history
-          ? {
-              timestamps: errorsData.history.timestamps,
-              errorCount: errorsData.history.errorCount,
-              errorRate: errorsData.history.errorRate,
-            }
-          : undefined,
-      });
-      setLastUpdated(new Date());
-    } catch (error) {
-      console.error("Failed to fetch dashboard data:", error);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
-  }, [selectedTimeRange, setProviders, setModels, setStorage, setTokens, setErrors, setHealthScore, setLoading, setLastUpdated]);
-
-  useEffect(() => {
-    void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
-  }, [fetchData]);
+    triggerRefresh();
+    setTimeout(() => setIsRefreshing(false), 2000);
+  }, [triggerRefresh]);
 
   const totalRequests = models.reduce((s, m) => s + m.requestCount, 0);
   const avgLatency = models.length > 0 ? models.reduce((s, m) => s + m.avgLatency, 0) / models.length : 0;
@@ -199,9 +119,6 @@ export default function DashboardPage() {
   const healthOverall = healthScore?.overall ?? 0;
   const conn = connectionState(wsConnected, wsError);
   const connecting = !wsConnected && !wsError;
-  // Skeleton only on the very first in-flight load (before any data lands),
-  // never on the 30s background refreshes once data exists.
-  const showSkeleton = isLoading && lastUpdated === null;
   const healthyCount = providers.filter((p) => p.status === "healthy").length;
   const degradedCount = providers.filter((p) => p.status === "degraded").length;
   const downCount = providers.filter((p) => p.status === "down").length;
@@ -294,14 +211,10 @@ export default function DashboardPage() {
 
   return (
     <div className="h-full flex flex-col">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
       <div className="flex-1 overflow-y-auto p-5 space-y-3">
-        {showSkeleton ? (
-          <DashboardSkeleton />
-        ) : (
-        <>
-        {/* ===== KPI ROW ===== */}
+                {/* ===== KPI ROW ===== */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {/* Health Score */}
           <div className="glass rounded-xl p-3.5 animate-fade-in" style={{ animationDelay: '0ms' }}>
@@ -315,8 +228,29 @@ export default function DashboardPage() {
               {healthOverall}<span className="text-sm font-medium text-text-muted ml-0.5">/100</span>
             </div>
             <div className="flex items-center gap-1 mt-1.5 text-[11px]">
-              <span className="text-success">↑ 4.2%</span>
-              <span className="text-text-muted">vs yesterday</span>
+              {(() => {
+                const errCounts = errors?.history?.errorCount;
+                let trend: number | null = null;
+                if (errCounts && errCounts.length >= 4) {
+                  const mid = Math.floor(errCounts.length / 2);
+                  const firstHalf = errCounts.slice(0, mid).reduce((a, b) => a + b, 0);
+                  const secondHalf = errCounts.slice(mid).reduce((a, b) => a + b, 0);
+                  if (firstHalf > 0) {
+                    // Health trend ≈ inverse of error trend: fewer errors → healthier
+                    trend = Math.round(((firstHalf - secondHalf) / firstHalf) * 100);
+                  }
+                }
+                if (trend === null) {
+                  return <span className="text-text-muted">No trend data</span>;
+                }
+                const isGood = trend >= 0;
+                return (<>
+                  <span className={isGood ? 'text-success' : 'text-danger'}>
+                    {isGood ? '↑' : '↓'} {Math.abs(trend)}%
+                  </span>
+                  <span className="text-text-muted">vs previous period</span>
+                </>);
+              })()}
             </div>
           </div>
 
@@ -471,33 +405,35 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-text-muted">
                     <span className="w-1 h-1 rounded-full bg-accent-primary" />
                     Total Models
-                  </div>
-                  <div className="text-lg font-bold text-text-primary">{models.length}</div>
-                  <div className="text-[10px] text-text-muted mt-1">No data</div>
+                  </div>                  <div className="text-lg font-bold text-text-primary">{models.length}</div>
+                  <div className="text-[10px] text-text-muted mt-1">{models.length > 0 ? `${providers.length} provider${providers.length !== 1 ? 's' : ''}` : 'No data'}</div>
                 </div>
+
                 <div className="rounded-lg p-2.5 border border-border-glass bg-white/[0.02]">
                   <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-text-muted">
                     <span className="w-1 h-1 rounded-full bg-info" />
                     Total Requests
-                  </div>
-                  <div className="text-lg font-bold text-info">{totalRequests}</div>
-                  <div className="text-[10px] text-text-muted mt-1">No data</div>
+                  </div>                  <div className="text-lg font-bold text-info">{totalRequests}</div>
+                  <div className="text-[10px] text-text-muted mt-1">{totalRequests > 0 ? `~${Math.round(totalRequests / 7)}/day avg` : 'No data'}</div>
                 </div>
+
                 <div className="rounded-lg p-2.5 border border-border-glass bg-white/[0.02]">
                   <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-text-muted">
                     <span className="w-1 h-1 rounded-full bg-accent-purple" />
                     Avg Latency
-                  </div>
-                  <div className="text-lg font-bold text-accent-purple">{avgLatency.toFixed(0)}<span className="text-xs font-medium text-text-muted">ms</span></div>
-                  <div className="text-[10px] text-text-muted mt-1">No data</div>
+                  </div>                  <div className="text-lg font-bold text-accent-purple">{avgLatency.toFixed(0)}<span className="text-xs font-medium text-text-muted">ms</span></div>
+                  <div className="text-[10px] text-text-muted mt-1">{models.length > 0 ? `Across ${models.length} model${models.length !== 1 ? 's' : ''}` : 'No data'}</div>
                 </div>
+
                 <div className="rounded-lg p-2.5 border border-border-glass bg-white/[0.02]">
                   <div className="flex items-center gap-1.5 mb-1.5 text-[10px] text-text-muted">
                     <span className="w-1 h-1 rounded-full bg-warning-light" />
                     Error Rate
                   </div>
-                  <div className="text-lg font-bold text-warning-light">0<span className="text-xs font-medium text-text-muted">%</span></div>
-                  <div className="text-[10px] text-text-muted mt-1">No data</div>
+                  <div className={`text-lg font-bold ${chartSummary.errorRate > 5 ? 'text-danger-light' : chartSummary.errorRate > 2 ? 'text-warning-light' : 'text-success-light'}`}>
+                    {chartSummary.errorRate.toFixed(1)}<span className="text-xs font-medium text-text-muted">%</span>
+                  </div>
+                  <div className="text-[10px] text-text-muted mt-1">{chartSummary.totalErrors > 0 ? `${chartSummary.totalErrors} total` : 'No errors'}</div>
                 </div>
               </div>
             </div>
@@ -726,11 +662,22 @@ export default function DashboardPage() {
               {(() => {
                 const storagePct = storage ? Math.round(storage.utilizationPercent) : 0;
                 const dbSize = storage ? (storage.usedSize / (1024 * 1024)).toFixed(1) : "0";
+                const totalRecords = (storage?.sessionCount ?? 0) + (storage?.eventCount ?? 0);
+                // Session share of total records as a gauge — relative, no arbitrary max
+                const sessionShare = totalRecords > 0
+                  ? Math.round(((storage?.sessionCount ?? 0) / totalRecords) * 100)
+                  : 0;
+                const eventShare = totalRecords > 0
+                  ? Math.round(((storage?.eventCount ?? 0) / totalRecords) * 100)
+                  : 0;
+                // Alert threshold: map utilization to a meaningful gauge level.
+                // At 100% → critical (99), at 75%+ → warning (75), below → actual %.
+                const alertThresholdFill = storagePct > 90 ? 95 : storagePct > 75 ? Math.max(75, storagePct) : storagePct * 0.8;
                 return [
                   { label: "Database Storage", color: "teal", fill: storagePct, icon: "disk", detail: `${dbSize}MB used` },
-                  { label: "Session Cache", color: "blue", fill: Math.min(storage ? Math.round((storage.sessionCount / 5000) * 100) : 0, 100), icon: "memory", detail: `${storage?.sessionCount ?? 0} sessions` },
-                  { label: "Event Buffer", color: "purple", fill: Math.min(storage ? Math.round((storage.eventCount / 2000) * 100) : 0, 100), icon: "cpu", detail: `${storage?.eventCount ?? 0} events` },
-                  { label: "Alert Threshold", color: "green", fill: storagePct > 80 ? 85 : 42, icon: "network", detail: `${storagePct > 80 ? 'Warning' : 'Normal'}` },
+                  { label: "Session Records", color: "blue", fill: sessionShare, icon: "memory", detail: `${storage?.sessionCount ?? 0} sessions` },
+                  { label: "Event Records", color: "purple", fill: eventShare, icon: "cpu", detail: `${storage?.eventCount ?? 0} events` },
+                  { label: "Storage Threshold", color: "green", fill: Math.round(alertThresholdFill), icon: "network", detail: storagePct > 75 ? '⚠ Near limit' : storagePct > 50 ? 'Moderate' : 'Normal' },
                 ].map((r) => (
                   <div key={r.label} className="flex items-center gap-2.5 py-2 border-b border-[rgba(255,255,255,0.06)] last:border-0">
                     <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-border-glass bg-white/[0.03] text-text-muted">
@@ -751,9 +698,7 @@ export default function DashboardPage() {
             </div>
           </div>
         </div>
-        </>
-        )}
-      </div>
+              </div>
 
       {/* ===== STATUS BAR ===== */}
       <footer className="glass-statusbar shrink-0 px-5 py-2">
@@ -772,7 +717,7 @@ export default function DashboardPage() {
           </span>
           <span className="flex items-center gap-1.5">
             <svg aria-hidden="true" className="w-3 h-3 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            Version: 1.0.0
+            Version: {appVersion}
           </span>
         </div>
       </footer>

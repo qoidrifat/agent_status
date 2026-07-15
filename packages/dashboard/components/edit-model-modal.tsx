@@ -40,7 +40,7 @@ export function EditModelModal({ open, onClose, onSuccess, model }: EditModelMod
 
   const handleSubmit = async () => {
     if (!name.trim()) {
-      setError("Nama model harus diisi");
+      setError("Model name is required");
       return;
     }
     if (!model) return;
@@ -58,14 +58,14 @@ export function EditModelModal({ open, onClose, onSuccess, model }: EditModelMod
         inputCost: parsedInputCost !== undefined && !isNaN(parsedInputCost) ? parsedInputCost : undefined,
         outputCost: parsedOutputCost !== undefined && !isNaN(parsedOutputCost) ? parsedOutputCost : undefined,
       });
-      setSuccess(`Model "${name.trim()}" berhasil diupdate!`);
+      setSuccess(`Model "${name.trim()}" updated successfully!`);
       successTimeout.current = setTimeout(() => {
         onSuccess();
         onClose();
       }, 1500);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Gagal mengupdate model"
+        err instanceof Error ? err.message : "Failed to update model"
       );
     } finally {
       setLoading(false);

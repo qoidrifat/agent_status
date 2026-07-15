@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDashboardStore } from "@/lib/store";
 import { getPlugins } from "@/lib/api";
 import { TopBar } from "@/components/layout/top-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { PageSkeleton } from "@/components/page-skeleton";
 import { Puzzle, Plus, Settings, Power, Download, AlertCircle } from "lucide-react";
 
 interface Plugin {
@@ -25,6 +25,8 @@ export default function PluginsPage() {
   const { setLoading, isLoading } = useDashboardStore();
   const [plugins, setPlugins] = useState<Plugin[]>([]);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const fetchData = async () => {
     setIsRefreshing(true);
@@ -48,13 +50,29 @@ export default function PluginsPage() {
 
   useEffect(() => {
     void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
   }, []);
 
   const activePlugins = plugins.filter(p => p.status === "active");
   const inactivePlugins = plugins.filter(p => p.status === "inactive");
   const errorPlugins = plugins.filter(p => p.status === "error");
+
+  // Filter plugins by status and search
+  const filteredPlugins = useMemo(() => {
+    let list = plugins;
+    if (statusFilter !== "all") {
+      list = list.filter((p) => p.status === statusFilter);
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.author.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [plugins, statusFilter, searchQuery]);
 
   const getStatusBadgeVariant = (status: string) => {
     switch (status) {
@@ -65,15 +83,12 @@ export default function PluginsPage() {
     }
   };
 
-  const showSkeleton = isLoading && plugins.length === 0;
-
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={() => { setIsRefreshing(true); void fetchData(); setTimeout(() => setIsRefreshing(false), 2000); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (<>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h1 className="text-h1 mb-2">Plugin Management</h1>
@@ -160,6 +175,26 @@ export default function PluginsPage() {
           </Card>
         </div>
 
+        {/* Filter Bar */}
+        <div className="mb-6">
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search plugins..."
+            filters={[
+              { label: 'All', value: 'all' },
+              { label: 'Active', value: 'active' },
+              { label: 'Inactive', value: 'inactive' },
+              { label: 'Error', value: 'error' },
+            ]}
+            activeFilter={statusFilter}
+            onFilterChange={setStatusFilter}
+            totalCount={plugins.length}
+            filteredCount={filteredPlugins.length}
+            compact
+          />
+        </div>
+
         {/* Plugin List */}
         <Card>
           <CardHeader>
@@ -168,7 +203,7 @@ export default function PluginsPage() {
           <CardContent>
             {plugins.length > 0 ? (
               <div className="space-y-3">
-                {plugins.map((plugin) => (
+                {filteredPlugins.map((plugin) => (
                   <div
                     key={plugin.id}
                     className="flex items-start gap-4 rounded-md border border-border-subtle bg-slate-dark p-4 hover:border-accent-primary/50"
@@ -229,8 +264,7 @@ export default function PluginsPage() {
             )}
           </CardContent>
         </Card>
-        </>)}
-      </div>
+              </div>
     </div>
   );
 }

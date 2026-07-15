@@ -32,7 +32,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="bg-[#060a13] text-text-primary antialiased">
+      <body className="bg-bg-deep text-text-primary antialiased">
         <WebSocketProvider>
           <Shell>{children}</Shell>
         </WebSocketProvider>

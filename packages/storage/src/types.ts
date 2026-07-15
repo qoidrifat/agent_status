@@ -5,6 +5,15 @@
 
 export type TimeRange = '1h' | '24h' | '7d' | '30d';
 export type ProviderStatus = 'healthy' | 'degraded' | 'down';
+/**
+ * Classification of a single reachability probe, derived from its HTTP status:
+ * - 'serving' : 2xx/3xx — host answered a normal request
+ * - 'auth'    : 401/403/429 — host is up but refused the anonymous probe
+ *               (expected when we deliberately probe without an API key)
+ * - 'broken'  : 404 / 5xx — host answered, but the route is wrong or erroring
+ * - 'down'    : no HTTP response at all (network error / timeout)
+ */
+export type ProbeClass = 'serving' | 'auth' | 'broken' | 'down';
 export type AlertSeverity = 'critical' | 'warning' | 'info';
 export type AlertStatus = 'active' | 'acknowledged' | 'resolved';
 export type LogLevel = 'debug' | 'info' | 'warning' | 'error';

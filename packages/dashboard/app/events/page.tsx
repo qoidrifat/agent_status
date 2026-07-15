@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { TopBar } from "@/components/layout/top-bar";
-import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Activity, Zap, RefreshCw, Globe, Cpu } from "lucide-react";
 import { useDashboardStore } from "@/lib/store";
 import { getEvents } from "@/lib/api";
@@ -13,7 +12,8 @@ import { getEvents } from "@/lib/api";
 export default function EventsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filter, setFilter] = useState<string>("all");
-  const [loaded, setLoaded] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
 
   // Use store events (fed by WebSocket) as source of truth
   const events = useDashboardStore((s) => s.events);
@@ -28,24 +28,34 @@ export default function EventsPage() {
       console.error("Failed to fetch events:", error);
     } finally {
       setIsRefreshing(false);
-      setLoaded(true);
+
     }
   }, []);
 
-  // Initial fetch, then poll as fallback
+  // Initial fetch on mount
   useEffect(() => {
     void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 15000);
-    return () => clearInterval(interval);
-  }, [fetchData]);
+  }, []);
 
-  const filteredEvents = filter === "all"
-    ? events
-    : events.filter((e) => e.type.startsWith(filter));
+  const filteredEvents = useMemo(() => {
+    let list = events;
+    if (filter !== "all") {
+      list = list.filter((e) => e.type.startsWith(filter));
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (e) =>
+          e.message.toLowerCase().includes(q) ||
+          e.source.toLowerCase().includes(q) ||
+          e.type.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [events, filter, searchQuery]);
 
   const eventTypes = [...new Set(events.map((e) => e.type.split(".")[0]))];
 
-  const showSkeleton = !loaded;
 
   const getEventIcon = (type: string) => {
     if (type.startsWith("session")) return <Zap aria-hidden="true" className="h-5 w-5 text-accent-primary" />;
@@ -67,10 +77,9 @@ export default function EventsPage() {
 
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={() => { setIsRefreshing(true); void fetchData(); setTimeout(() => setIsRefreshing(false), 2000); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (<>
         {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
@@ -118,32 +127,21 @@ export default function EventsPage() {
           ))}
         </div>
 
-        {/* Filter Tabs */}
+        {/* Filter Bar */}
         <div className="mb-6">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex gap-2">
-                <Button
-                  variant={filter === "all" ? "primary" : "ghost"}
-                  size="sm"
-                  onClick={() => setFilter("all")}
-                >
-                  All
-                </Button>
-                {eventTypes.map((type) => (
-                  <Button
-                    key={type}
-                    variant={filter === type ? "primary" : "ghost"}
-                    size="sm"
-                    onClick={() => setFilter(type)}
-                    className="capitalize"
-                  >
-                    {type}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search events..."
+            filters={[
+              { label: 'All', value: 'all' },
+              ...eventTypes.map((t) => ({ label: t.charAt(0).toUpperCase() + t.slice(1), value: t })),
+            ]}
+            activeFilter={filter}
+            onFilterChange={setFilter}
+            totalCount={events.length}
+            filteredCount={filteredEvents.length}
+          />
         </div>
 
         {/* Event List */}
@@ -193,8 +191,7 @@ export default function EventsPage() {
             )}
           </CardContent>
         </Card>
-        </>)}
-      </div>
+              </div>
     </div>
   );
 }

@@ -35,6 +35,8 @@ const config: Config = {
         'accent-primary': '#5EEAD4',
         'accent-hover': '#2DD4BF',
         'accent-subtle': '#14B8A6',
+        'accent-purple': '#A78BFA',
+        'accent-blue': '#60A5FA',
 
         // Semantic Colors
         success: {
@@ -134,6 +136,7 @@ const config: Config = {
       transitionDuration: {
         'fast': '150ms',
         'base': '200ms',
+        '250': '250ms',
         'slow': '300ms',
         'slower': '500ms',
       },
@@ -158,20 +161,20 @@ const config: Config = {
       // Keyframes
       keyframes: {
         'fade-in': {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+          '0%': { opacity: '0', translate: '0 8px' },
+          '100%': { opacity: '1', translate: '0 0' },
         },
         'fade-out': {
           '0%': { opacity: '1' },
           '100%': { opacity: '0' },
         },
         'slide-in-from-top': {
-          '0%': { transform: 'translateY(-10px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+          '0%': { translate: '0 -10px', opacity: '0' },
+          '100%': { translate: '0 0', opacity: '1' },
         },
         'slide-in-from-bottom': {
-          '0%': { transform: 'translateY(10px)', opacity: '0' },
-          '100%': { transform: 'translateY(0)', opacity: '1' },
+          '0%': { translate: '0 10px', opacity: '0' },
+          '100%': { translate: '0 0', opacity: '1' },
         },
         'pulse-subtle': {
           '0%, 100%': { opacity: '1' },

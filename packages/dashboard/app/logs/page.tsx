@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TopBar } from "@/components/layout/top-bar";
-import { PageSkeleton } from "@/components/page-skeleton";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { FileText, Search, Download, Filter, Play, Pause } from "lucide-react";
+import { FileText, Download, Play, Pause } from "lucide-react";
 import { useDashboardStore } from "@/lib/store";
 import { getLogs } from "@/lib/api";
 
@@ -14,6 +14,7 @@ export default function LogsPage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isStreaming, setIsStreaming] = useState(true);
   const [filter, setFilter] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [loaded, setLoaded] = useState(false);
 
   // Use store logs (fed by WebSocket) as source of truth
@@ -35,11 +36,7 @@ export default function LogsPage() {
 
   useEffect(() => {
     if (logs.length === 0) void fetchData();
-    if (isStreaming) {
-      const interval = setInterval(() => { void fetchData(); }, 5000);
-      return () => clearInterval(interval);
-    }
-  }, [isStreaming, filter]);
+  }, []);
 
   const getLevelBadgeVariant = (level: string) => {
     switch (level) {
@@ -51,15 +48,29 @@ export default function LogsPage() {
     }
   };
 
-  const showSkeleton = !loaded;
+  // Filter logs by level + search
+  const filteredLogs = useMemo(() => {
+    let list = logs;
+    if (filter !== "all") {
+      list = list.filter((l) => l.level === filter);
+    }
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (l) =>
+          l.message.toLowerCase().includes(q) ||
+          l.source.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [logs, filter, searchQuery]);
 
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={() => { setIsRefreshing(true); void fetchData(); setTimeout(() => setIsRefreshing(false), 2000); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (<>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h1 className="text-h1 mb-2">System Logs</h1>
@@ -92,38 +103,24 @@ export default function LogsPage() {
           </div>
         </div>
 
-        {/* Filters */}
+        {/* Filter Bar */}
         <div className="mb-6">
-          <Card>
-            <CardContent className="pt-6">
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2">
-                  <Filter aria-hidden="true" className="h-4 w-4 text-text-muted" />
-                  <span className="text-sm font-medium text-text-primary">Filter:</span>
-                </div>
-                <div className="flex gap-2">
-                  {["all", "error", "warning", "info", "debug"].map((level) => (
-                    <Button
-                      key={level}
-                      variant={filter === level ? "primary" : "ghost"}
-                      size="sm"
-                      onClick={() => setFilter(level)}
-                    >
-                      {level.charAt(0).toUpperCase() + level.slice(1)}
-                    </Button>
-                  ))}
-                </div>
-                <div className="ml-auto flex items-center gap-2">
-                  <Search aria-hidden="true" className="h-4 w-4 text-text-muted" />
-                  <input
-                    type="text"
-                    placeholder="Search logs..."
-                    className="rounded-md border border-border-subtle bg-slate-dark px-3 py-1.5 text-sm text-text-primary placeholder:text-text-muted focus:border-accent-primary focus:outline-none focus:ring-1 focus:ring-accent-primary"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+          <FilterBar
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            searchPlaceholder="Search logs..."
+            filters={[
+              { label: 'All', value: 'all' },
+              { label: 'Error', value: 'error' },
+              { label: 'Warning', value: 'warning' },
+              { label: 'Info', value: 'info' },
+              { label: 'Debug', value: 'debug' },
+            ]}
+            activeFilter={filter}
+            onFilterChange={setFilter}
+            totalCount={logs.length}
+            filteredCount={filteredLogs.length}
+          />
         </div>
 
         {/* Log Stream */}
@@ -136,10 +133,9 @@ export default function LogsPage() {
               </Badge>
             </div>
           </CardHeader>
-          <CardContent>
-            {logs.length > 0 ? (
+          <CardContent>              {filteredLogs.length > 0 ? (
               <div className="space-y-2 font-mono text-sm">
-                {logs.map((log) => (
+                {filteredLogs.map((log) => (
                   <div
                     key={log.id}
                     className="flex items-start gap-3 rounded-md border border-border-subtle bg-slate-dark p-3 hover:border-accent-primary/50"
@@ -162,28 +158,18 @@ export default function LogsPage() {
               <div className="flex flex-col items-center justify-center py-16 text-center">
                 <FileText aria-hidden="true" className="mb-4 h-16 w-16 text-text-muted" />
                 <h3 className="mb-2 text-lg font-semibold text-text-primary">
-                  No Logs Available
+                  {logs.length === 0 ? "No Logs Available" : "No Results Found"}
                 </h3>
                 <p className="mb-6 max-w-md text-sm text-text-secondary">
-                  Log streaming is ready. Logs will appear here as they are generated by your
-                  system. You can also search historical logs using the filters above.
+                  {logs.length === 0
+                    ? "Logs will appear here as they are generated by your system."
+                    : `No logs match your search or filter criteria.`}
                 </p>
-                <div className="flex gap-2">
-                  <Button variant="primary" className="gap-2">
-                    <Play aria-hidden="true" className="h-4 w-4" />
-                    Start Monitoring
-                  </Button>
-                  <Button variant="secondary" className="gap-2">
-                    <FileText aria-hidden="true" className="h-4 w-4" />
-                    View Documentation
-                  </Button>
-                </div>
               </div>
             )}
           </CardContent>
         </Card>
-        </>)}
-      </div>
+              </div>
     </div>
   );
 }

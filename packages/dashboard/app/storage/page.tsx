@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { useDashboardStore } from "@/lib/store";
 import { getStorageMetrics } from "@/lib/api";
 import { StorageMetricsCard } from "@/components/storage-metrics-card";
@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Database, HardDrive, TrendingUp, AlertTriangle, Trash2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { PageSkeleton } from "@/components/page-skeleton";
 
 export default function StoragePage() {
   const {
@@ -22,36 +21,13 @@ export default function StoragePage() {
   } = useDashboardStore();
 
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const triggerRefresh = useDashboardStore((s) => s.triggerRefresh);
 
-  const fetchData = async () => {
+  const handleRefresh = () => {
     setIsRefreshing(true);
-    setLoading(true);
-
-    try {
-      const storageData = await getStorageMetrics(selectedTimeRange);
-      setStorage({
-        totalSize: storageData.totalSize,
-        usedSize: storageData.usedSize,
-        availableSize: storageData.totalSize - storageData.usedSize,
-        utilizationPercent: storageData.totalSize > 0 ? (storageData.usedSize / storageData.totalSize) * 100 : 0,
-        sessionCount: storageData.sessionCount || 0,
-        eventCount: storageData.eventCount || 0,
-        errorCount: 0,
-        growthRate: 0,
-      });
-    } catch (error) {
-      console.error("Failed to fetch storage:", error);
-    } finally {
-      setIsRefreshing(false);
-      setLoading(false);
-    }
+    triggerRefresh();
+    setTimeout(() => setIsRefreshing(false), 2000);
   };
-
-  useEffect(() => {
-    void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
-  }, [selectedTimeRange]);
 
   const utilizationPercent = storage
     ? (storage.usedSize / storage.totalSize) * 100
@@ -66,7 +42,6 @@ export default function StoragePage() {
 
   const status = getUtilizationStatus(utilizationPercent);
 
-  const showSkeleton = isLoading && storage === null;
 
   const formatBytes = (bytes: number) => {
     if (bytes === 0) return "0 B";
@@ -76,14 +51,70 @@ export default function StoragePage() {
     return `${(bytes / Math.pow(k, i)).toFixed(2)} ${sizes[i]}`;
   };
 
+  // Build storage breakdown from real API data.
+  // dbSize + cacheSize come directly from the backend; session/event
+  // records are estimated from record counts × realistic per-record sizes.
+  const breakdown = useMemo(() => {
+    if (!storage) return [];
+    const { usedSize, dbSize, cacheSize, sessionCount, eventCount } = storage;
+
+    // Real measurements
+    const items: Array<{
+      category: string;
+      size: number;
+      count?: number;
+      unitSize?: string;
+    }> = [];
+
+    if (dbSize > 0) {
+      items.push({ category: 'Database File', size: dbSize });
+    }
+    if (cacheSize > 0) {
+      items.push({ category: 'Cache', size: cacheSize });
+    }
+
+    // Estimate record overhead using realistic average sizes:
+    // - Session transcripts: ~2.5 KB each (system prompt + user turn + tool calls + response)
+    // - Event records: ~320 B each (timestamps, metadata, quick metadata)
+    const AVG_SESSION_BYTES = 2500;
+    const AVG_EVENT_BYTES = 320;
+
+    const sessionEstimate = sessionCount * AVG_SESSION_BYTES;
+    const eventEstimate = eventCount * AVG_EVENT_BYTES;
+
+    if (sessionCount > 0) {
+      items.push({
+        category: 'Session Records',
+        size: sessionEstimate,
+        count: sessionCount,
+        unitSize: '2.5 KB',
+      });
+    }
+    if (eventCount > 0) {
+      items.push({
+        category: 'Event Records',
+        size: eventEstimate,
+        count: eventCount,
+        unitSize: '320 B',
+      });
+    }
+
+    // Remainder: unaccounted-overhead clamped to ≥ 0
+    const knownTotal = items.reduce((sum, i) => sum + i.size, 0);
+    const other = usedSize - knownTotal;
+    if (other > 1024) {
+      items.push({ category: 'Other Overhead', size: other });
+    }
+
+    return items;
+  }, [storage]);
+
   return (
     <div className="h-full">
-      <TopBar onRefresh={() => { void fetchData(); }} isRefreshing={isRefreshing} />
+      <TopBar onRefresh={handleRefresh} isRefreshing={isRefreshing} />
 
       <div className="p-5">
-        {showSkeleton ? <PageSkeleton /> : (
-        <>
-        {/* Page Header */}
+                {/* Page Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h1 className="text-h1 mb-2">Storage Management</h1>
@@ -166,38 +197,55 @@ export default function StoragePage() {
           </Card>
         </div>
 
-        {/* Storage Breakdown */}
+        {/* Storage Breakdown — uses real dbSize/cacheSize + record-count estimates */}
         <div className="mb-6">
           <Card>
             <CardHeader>
               <CardTitle>Storage Breakdown</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-6">
-                {storage && [
-                  { category: 'sessions', size: storage.sessionCount * 1024 },
-                  { category: 'events', size: storage.eventCount * 1024 },
-                  { category: 'errors', size: storage.errorCount * 1024 },
-                ].map(({ category, size }) => {
-                  const percent = storage.totalSize > 0 ? (size / storage.totalSize) * 100 : 0;
-                  return (
-                    <div key={category} className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium capitalize text-text-primary">
-                            {category}
+              {breakdown.length > 0 ? (
+                <div className="space-y-6">
+                  {breakdown.map(({ category, size, count, unitSize }: {
+                    category: string;
+                    size: number;
+                    count?: number;
+                    unitSize?: string;
+                  }) => {
+                    const percent = storage!.totalSize > 0
+                      ? (size / storage!.totalSize) * 100
+                      : 0;
+                    return (
+                      <div key={category} className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium text-text-primary">
+                              {category}
+                            </span>
+                            <Badge variant="default">{formatBytes(size)}</Badge>
+                            {unitSize && count !== undefined && (
+                              <span className="text-xs text-text-muted ml-1">
+                                {count.toLocaleString()} records × {unitSize}
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-sm text-text-muted">
+                            {percent.toFixed(1)}%
                           </span>
-                          <Badge variant="default">{formatBytes(size)}</Badge>
                         </div>
-                        <span className="text-sm text-text-muted">
-                          {percent.toFixed(1)}%
-                        </span>
+                        <Progress value={percent} className="h-2" />
                       </div>
-                      <Progress value={percent} className="h-2" />
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                  <Database aria-hidden="true" className="mb-2 h-8 w-8 text-text-muted" />
+                  <p className="text-sm text-text-muted">
+                    No storage data available yet
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -243,9 +291,7 @@ export default function StoragePage() {
             growthRate={storage.growthRate}
           />
         )}
-        </>
-        )}
-      </div>
+              </div>
     </div>
   );
 }

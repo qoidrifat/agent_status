@@ -5,9 +5,9 @@ import { useParams, useRouter } from "next/navigation";
 import { getProviderDetails, getProviderModels } from "@/lib/api";
 import { TopBar } from "@/components/layout/top-bar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilterBar } from "@/components/ui/filter-bar";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { SearchInput } from "@/components/ui/search-input";
 import { Server, Cpu, ArrowLeft, Clock, TrendingUp, AlertTriangle } from "lucide-react";
 
 export default function ProviderDetailPage() {
@@ -44,6 +44,7 @@ export default function ProviderDetailPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<"name" | "requests" | "latency" | "cost">("name");
 
@@ -72,7 +73,7 @@ export default function ProviderDetailPage() {
       setProvider(providerData as typeof provider);
       setModels(modelsData);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat data provider");
+      setError(err instanceof Error ? err.message : "Failed to load provider data");
     } finally {
       setLoading(false);
     }
@@ -80,8 +81,6 @@ export default function ProviderDetailPage() {
 
   useEffect(() => {
     void fetchData();
-    const interval = setInterval(() => { void fetchData(); }, 30000);
-    return () => clearInterval(interval);
   }, [providerId]);
 
   const formatDuration = (ms: number) => {
@@ -106,7 +105,7 @@ export default function ProviderDetailPage() {
 
   return (
     <div className="h-full">
-      <TopBar />
+      <TopBar onRefresh={() => { setIsRefreshing(true); void fetchData(); setTimeout(() => setIsRefreshing(false), 2000); }} isRefreshing={isRefreshing} />
 
       <div className="p-5">
         {/* Back Button */}
@@ -194,10 +193,10 @@ export default function ProviderDetailPage() {
                     <span>Models ({filteredModels.length}/{models.length})</span>
                   </CardTitle>
 
-                  <SearchInput
-                    value={searchQuery}
-                    onChange={setSearchQuery}
-                    placeholder="Search models..."
+                  <FilterBar
+                    searchQuery={searchQuery}
+                    onSearchChange={setSearchQuery}
+                    searchPlaceholder="Search models..."
                     sortOptions={[
                       { value: "name", label: "Name" },
                       { value: "requests", label: "Requests" },
@@ -206,6 +205,8 @@ export default function ProviderDetailPage() {
                     ]}
                     sortValue={sortBy}
                     onSortChange={(val) => setSortBy(val as "name" | "requests" | "latency" | "cost")}
+                    totalCount={models.length}
+                    filteredCount={filteredModels.length}
                   />
                 </div>
               </CardHeader>
